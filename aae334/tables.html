@@ -12,12 +12,12 @@
   <div class="eyebrow">AAE 334 · Reference</div>
   <h1>Compressible Flow Tables</h1>
   <p class="lead">Isentropic-flow and normal-shock tables for air (γ = 1.4), laid out like the textbook appendices the exams allow. On the exam, use the <b>closest entry</b> and do not interpolate; the lookup below finds that entry for you, so you can practice the same way.</p>
-  <nav class="toc"><b>Contents</b><ol><li><a href="#lookup">Closest-entry lookup</a></li><li><a href="#isen">Isentropic flow</a></li><li><a href="#shock">Normal shock</a></li></ol></nav>
+  <nav class="toc"><b>Contents</b><ol><li><a href="#lookup">Closest-entry lookup</a></li><li><a href="#isen">Isentropic flow</a></li><li><a href="#shock">Normal shock</a></li><li><a href="#pm">Prandtl–Meyer function</a></li><li><a href="#tbm">θ–β–M chart</a></li></ol></nav>
   <h2 id="lookup"><span class="sec">Lookup</span>Closest-entry lookup</h2>
 </div>
 <section class="calc">
   <div class="inputs">
-    <label>Table<select id="lt"><option value="isen">Isentropic flow</option><option value="shock">Normal shock</option></select></label>
+    <label>Table<select id="lt"><option value="isen">Isentropic flow</option><option value="shock">Normal shock</option><option value="pm">Prandtl–Meyer</option></select></label>
     <label>Known column<select id="lc"></select></label>
     <label>Value<input type="number" id="lv" value="2" step="any"></label>
     <label>Branch (A/A* only)<select id="lb"><option value="sup">supersonic</option><option value="sub">subsonic</option></select></label>
@@ -28,7 +28,18 @@
 <div class="ftable" id="ti"></div>
 <div class="prose"><h2 id="shock"><span class="sec">Table B</span>Normal shock (γ = 1.4)</h2></div>
 <div class="ftable" id="ts"></div>
-<div class="prose"><p>Values are computed from the exact relations to four significant figures. Steps: 0.02 in M up to 3, 0.05 up to 5, 0.5 up to 10. <a href="exam2.html">← Exam 2 review</a></p></div>
+<div class="prose"><h2 id="pm"><span class="sec">Table C</span>Prandtl–Meyer function and Mach angle (γ = 1.4)</h2><p>For an expansion through θ: ν(M₂) = ν(M₁) + θ. Angles in degrees.</p></div>
+<div class="ftable" id="tp"></div>
+<div class="prose"><h2 id="tbm"><span class="sec">Chart</span>θ–β–M chart (γ = 1.4)</h2><p>Wave angle β versus deflection θ for several upstream Mach numbers. The lower part of each curve is the weak solution (the one that normally occurs); the dashed line marks θ<sub>max</sub>, and the dotted line marks M₂ = 1 (above it, the flow behind the shock is subsonic). Use the reader below to check a chart reading.</p></div>
+<section class="calc">
+  <div class="inputs">
+    <label>M₁<input type="number" id="cM" value="3" step="any" min="1.01"></label>
+    <label>θ (deg)<input type="number" id="cT" value="20" step="any" min="0"></label>
+  </div>
+  <div class="results" id="co"></div>
+</section>
+<div class="views" style="max-width:900px;margin:0 auto"><figure><div id="chart"></div></figure></div>
+<div class="prose"><p>Values are computed from the exact relations to four significant figures. Steps: 0.02 in M up to 3, 0.05 up to 5, 0.5 up to 10 (Prandtl–Meyer: from M = 1). <a href="exam2.html">← Exam 2 review</a> · <a href="final.html">Final review →</a></p></div>
 </main>
 <script src="../assets/js/gasdyn.js"></script>
 <script src="../assets/js/ui.js"></script>
@@ -45,12 +56,14 @@
       rows: Ms.map(M => ({ M, p0_p: isen.p0_p(M, g), rho0_rho: isen.rho0_rho(M, g), T0_T: isen.T0_T(M, g), A: M > 0 ? isen.A_Astar(M, g) : Infinity })) },
     shock: { head: ["M₁", "p₂/p₁", "ρ₂/ρ₁", "T₂/T₁", "p₀₂/p₀₁", "p₀₂/p₁", "M₂"], keys: ["M", "p2_p1", "rho2_rho1", "T2_T1", "p02_p01", "p02_p1", "M2"],
       rows: Ms.filter(M => M >= 1).map(M => Object.assign({ M }, normalShock(M, g))) },
+    pm: { head: ["M", "ν (deg)", "μ (deg)"], keys: ["M", "nu", "mu"],
+      rows: Ms.filter(M => M >= 1).map(M => ({ M, nu: GD.nu(M, g) / GD.DEG, mu: Math.asin(1 / M) / GD.DEG })) },
   };
   const render = (id, t, hit) => {
     document.getElementById(id).innerHTML = `<table class="data"><thead><tr>${t.head.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>${t.rows.map((r, i) =>
       `<tr${i === hit ? ' class="hit" id="hit-' + id + '"' : ""}>${t.keys.map(k => `<td>${k === "M" ? r.M.toFixed(2) : p4(r[k])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   };
-  render("ti", TAB.isen); render("ts", TAB.shock);
+  render("ti", TAB.isen); render("ts", TAB.shock); render("tp", TAB.pm);
   const lt = document.getElementById("lt"), lc = document.getElementById("lc"), lv = document.getElementById("lv"), lb = document.getElementById("lb");
   const fill = () => { const t = TAB[lt.value]; lc.innerHTML = t.keys.map((k, i) => `<option value="${k}">${t.head[i]}</option>`).join(""); };
   function look() {
@@ -62,14 +75,41 @@
       const dd = Math.abs(r[k] - v); if (isFinite(dd) && dd < d) { d = dd; best = i; }
     });
     if (best < 0) return;
-    render(lt.value === "isen" ? "ti" : "ts", t, best);
+    const tid = { isen: "ti", shock: "ts", pm: "tp" }[lt.value];
+    render(tid, t, best);
     const r = t.rows[best];
     UI.table("#lo", ["Closest entry", "Value"], t.keys.map((key, i) => [t.head[i], key === "M" ? r.M.toFixed(2) : p4(r[key])]));
-    const el = document.getElementById("hit-" + (lt.value === "isen" ? "ti" : "ts"));
+    const el = document.getElementById("hit-" + tid);
     if (el) el.parentNode.parentNode.parentNode.scrollTop = el.offsetTop - 40;
   }
   lt.addEventListener("change", () => { fill(); look(); }); [lc, lv, lb].forEach(e => { e.addEventListener("input", look); e.addEventListener("change", look); });
   fill(); look();
+  // θ–β–M chart
+  const D = GD.DEG, Mlist = [1.2, 1.4, 1.6, 1.8, 2, 2.2, 2.5, 3, 3.5, 4, 5, 6, 8, 10];
+  const series = [], tmax = [], son = [];
+  Mlist.forEach((M, k) => {
+    const mu = Math.asin(1 / M), bs = UI.linspace(mu, Math.PI / 2, 160);
+    series.push({ x: bs.map(b => GD.theta_from_beta(M, b, g) / D), y: bs.map(b => b / D), c: k % 2 ? 4 : 3, width: 1.4 });
+    const bm = GD.betaMax(M, g); tmax.push([bm.theta / D, bm.beta / D]);
+    const b1 = GD.bisect(b => { const o = GD.obliqueShock(M, 0, g, false, b); return o.M2 - 1; }, mu + 1e-6, bm.beta, 1e-10);
+    if (isFinite(b1)) son.push([GD.theta_from_beta(M, b1, g) / D, b1 / D]);
+  });
+  series.push({ x: tmax.map(p => p[0]), y: tmax.map(p => p[1]), c: 1, dash: true, width: 1.6, label: "θ_max" });
+  series.push({ x: son.map(p => p[0]), y: son.map(p => p[1]), c: 6, dash: true, width: 1.6, label: "M₂ = 1" });
+  const cM = document.getElementById("cM"), cT = document.getElementById("cT");
+  function chart() {
+    const M = parseFloat(cM.value), th = parseFloat(cT.value) * D;
+    const pts = [];
+    if (M > 1 && th >= 0) {
+      const bw = GD.beta_from_theta(M, th, g), bs = GD.beta_from_theta(M, th, g, true), bm = GD.betaMax(M, g);
+      if (isFinite(bw)) { const o = GD.obliqueShock(M, th, g); pts.push({ x: th / D, y: bw / D, c: 1, label: "weak" }, { x: th / D, y: bs / D, c: 6, label: "strong" });
+        UI.table("#co", ["", "Value"], [["β weak (deg)", UI.fmt(bw / D, 4)], ["β strong (deg)", UI.fmt(bs / D, 4)], ["θ_max (deg)", UI.fmt(bm.theta / D, 4)], ["M_n1 = M₁ sin β", UI.fmt(o.Mn1, 4)], ["M₂ (weak)", UI.fmt(o.M2, 4)], ["p₂/p₁", UI.fmt(o.p2_p1, 4)], ["T₂/T₁", UI.fmt(o.T2_T1, 4)], ["p₀₂/p₀₁", UI.fmt(o.p02_p01, 4)]]); }
+      else UI.table("#co", ["", "Value"], [["θ_max (deg)", UI.fmt(bm.theta / D, 4)], ["result", "θ > θ_max: detached shock"]]);
+    }
+    UI.plot("#chart", { xlabel: "deflection angle θ (deg)", ylabel: "wave angle β (deg)", xlim: [0, 46], ylim: [0, 90], h: 560, w: 860, series, points: pts, legend: "br",
+      notes: Mlist.map(M => { const bm = GD.betaMax(M, g); return { x: bm.theta / D + 0.4, y: bm.beta / D - 1.5, text: "M=" + M }; }) });
+  }
+  [cM, cT].forEach(e => e.addEventListener("input", chart)); chart();
 })();
 </script>
 </body>

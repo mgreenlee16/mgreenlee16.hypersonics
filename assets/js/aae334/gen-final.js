@@ -153,10 +153,10 @@
       if (!r) return null;
       const fc = r.faces, cps = fc.map(x => cpOf(x.p, M));
       return { type: "num", pts: 20, q: `<p>A symmetric diamond (double-wedge) airfoil with t/c = ${tc} (maximum thickness at mid-chord) is at α = ${f(al / D, 2)}° in a stream with M∞ = ${M}. Use shock-expansion theory to find (a) the pressure coefficients on the four faces and (b) the lift and drag coefficients.</p>`,
-        parts: [...fc.map((x, i) => ({ label: `(a) C<sub>p</sub>, ${x.name}`, ans: cps[i], pts: 3, tol: 0.04 })), { label: "(b) c<sub>l</sub>", ans: r.cl, pts: 4, tol: 0.04 }, { label: "(b) c<sub>d</sub>", ans: r.cd, pts: 4, tol: 0.05 }],
+        parts: [...fc.map((x, i) => ({ label: `(a) C<sub>p</sub>, ${x.name}`, ans: cps[i], pts: 3, tol: 0.04 })), { label: "(b) c<sub>l</sub>", ans: r.CL, pts: 4, tol: 0.04 }, { label: "(b) c<sub>d</sub>", ans: r.CD, pts: 4, tol: 0.05 }],
         sol: `<p>Half-angle ε = tan⁻¹(t/c) = ${f(eps / D)}°. Upper front face: flow turned by ε − α = ${f((eps - al) / D)}° (${eps > al ? "shock" : "expansion"}); lower front: ε + α = ${f((eps + al) / D)}° (shock); both rear faces: expansion by 2ε from the front-face Mach numbers.</p>` +
-          steps(fc.map((x, i) => [x.name, `${x.type}, M = ${f(x.M)}`, `p/p∞ = ${f(x.p)}, C<sub>p</sub> = ${f(cps[i])}`]).concat([["Forces", "integrate C<sub>p</sub> over each face (length c/(2cos ε)) and resolve normal/parallel to V∞", `c<sub>l</sub> = ${f(r.cl)}, c<sub>d</sub> = ${f(r.cd)}`]])),
-        verify: () => isFinite(r.cl) && isFinite(r.cd) };
+          steps(fc.map((x, i) => [x.name, `${x.type}, M = ${f(x.M)}`, `p/p∞ = ${f(x.p)}, C<sub>p</sub> = ${f(cps[i])}`]).concat([["Forces", "integrate C<sub>p</sub> over each face (length c/(2cos ε)) and resolve normal/parallel to V∞", `c<sub>l</sub> = ${f(r.CL)}, c<sub>d</sub> = ${f(r.CD)}`]])),
+        verify: () => isFinite(r.CL) && isFinite(r.CD) && Math.abs(r.CL - r.linear.CL) / r.linear.CL < 0.25 };
     }
     // triangle with flat lower surface (surface 3), apex at x = k
     const k = R.pick([0.25, 0.3, 0.35, 0.4, 0.5]), tc = R.pick([0.05, 0.06, 0.07, 0.08]), e1 = Math.atan(tc / k), e2 = Math.atan(tc / (1 - k));

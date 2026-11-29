@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linearized Supersonic Airfoils · AAE 334 · Learn Hypersonics</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-section="aae334" data-gamma="off" data-l334="supersonic-airfoils">
+<main>
+<div class="prose">
+  <div class="eyebrow">AAE 334 · Lesson 13 · HW 12 · Final</div>
+  <h1>Linearized Supersonic Airfoils</h1>
+  <p class="lead">For a thin airfoil at a small angle of attack, every wave in supersonic flow is weak, and the local pressure coefficient depends only on the local surface slope: C<sub>p</sub> = 2θ/√(M∞² − 1). Integrating that over the chord gives closed-form lift, drag and moment for any thin shape. This is Part II problem 1 on last year's final.</p>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#cp">The local pressure coefficient</a></li>
+    <li><a href="#split">Camber, thickness and angle of attack</a></li>
+    <li><a href="#cl">Lift coefficient</a></li>
+    <li><a href="#cd">Drag coefficient (wave drag)</a></li>
+    <li><a href="#cm">Moment coefficient</a></li>
+    <li><a href="#shapes">Common shapes and (L/D)<sub>max</sub></a></li>
+    <li><a href="#regimes">Subsonic versus supersonic airfoils</a></li>
+    <li><a href="#key">Key equations</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+    <li><a href="#check">Check your understanding</a></li>
+    <li><a href="#practice">Practice problem generator</a></li>
+  </ol></nav>
+
+  <h2 id="cp"><span class="sec">Section 13.1</span>The local pressure coefficient</h2>
+  <div class="deriv"><b>Derivation</b>
+  <p>For small disturbances u′, v′ to a uniform stream, the velocity potential obeys the linearized equation \((1 - M_\infty^2)\phi_{xx} + \phi_{yy} = 0\). For M∞ &gt; 1 write β = √(M∞² − 1): \(\phi_{xx} - \phi_{yy}/\beta^2 = 0\), a wave equation whose solution above the airfoil is \(\phi = f(x - \beta y)\): disturbances are carried unchanged along Mach lines.</p>
+  <p>Flow tangency at the surface y<sub>s</sub>(x): \(v'/V_\infty = dy_s/dx - \alpha\) (with α measured from the x axis), and \(v' = -\beta f'\), \(u' = f'\). So \(u'/V_\infty = -(dy_s/dx - \alpha)/\beta\). The linearized pressure coefficient is \(C_p = -2u'/V_\infty\):</p>
+  </div>
+  $$\boxed{\;C_p = \frac{2\theta}{\sqrt{M_\infty^2 - 1}}\;}$$
+  <p>where θ is the local angle by which the surface turns the flow <b>into</b> itself (compression, C<sub>p</sub> &gt; 0) or away (θ &lt; 0, expansion, C<sub>p</sub> &lt; 0). On the upper and lower surfaces:</p>
+  $$\theta_u = \frac{dy_u}{dx} - \alpha,\qquad \theta_l = \alpha - \frac{dy_l}{dx},\qquad C_{p,u} = \frac{2\theta_u}{\beta},\quad C_{p,l} = \frac{2\theta_l}{\beta}.$$
+  <p>This is Ackeret's (1925) result. It is the small-angle limit of shock-expansion theory and needs M∞ well above 1 (β not small) and not hypersonic.</p>
+
+  <h2 id="split"><span class="sec">Section 13.2</span>Camber, thickness and angle of attack</h2>
+  <p>Write each surface as a camber line plus or minus a thickness distribution (x and y in units of c):</p>
+  $$y_u = y_c + y_t,\qquad y_l = y_c - y_t,\qquad y_c = \tfrac12(y_u + y_l),\quad y_t = \tfrac12(y_u - y_l).$$
+  <p>Define the integrals that appear below:</p>
+  $$\Delta\alpha = -\int_0^1\frac{dy_c}{dx}dx = y_c(0) - y_c(1),\quad K_1 = \int_0^1\frac{dy_c}{dx}x\,dx,\quad K_2 = \int_0^1\left(\frac{dy_c}{dx}\right)^2dx,\quad K_3 = \int_0^1\left(\frac{dy_t}{dx}\right)^2dx .$$
+  <p>Δα is nonzero only if the trailing edge is not on the x axis: then the true chord line is tilted and the airfoil acts as if at α + Δα.</p>
+
+  <h2 id="cl"><span class="sec">Section 13.3</span>Lift coefficient</h2>
+  $$c_l = \int_0^1(C_{p,l} - C_{p,u})\,dx = \frac2\beta\int_0^1\left(2\alpha - \frac{dy_l}{dx} - \frac{dy_u}{dx}\right)dx = \frac{4}{\beta}\left(\alpha - \int_0^1\frac{dy_c}{dx}dx\right) = \frac{4(\alpha + \Delta\alpha)}{\beta}.$$
+  <p>Thickness cancels: it raises the pressure on both surfaces equally. For a camber line that ends on the chord, camber produces no lift either: c<sub>l</sub> = 4α/β. The lift slope 4/β <b>decreases</b> as M∞ increases.</p>
+
+  <h2 id="cd"><span class="sec">Section 13.4</span>Drag coefficient (wave drag)</h2>
+  <p>Each surface element's pressure acts normal to it; its streamwise component is C<sub>p</sub>θ per unit length. Summing both surfaces,</p>
+  $$c_d = \int_0^1\left(C_{p,u}\theta_u + C_{p,l}\theta_l\right)dx = \frac{2}{\beta}\int_0^1(\theta_u^2 + \theta_l^2)\,dx .$$
+  <p>Substituting θ<sub>u</sub> = y<sub>c</sub>′ + y<sub>t</sub>′ − α and θ<sub>l</sub> = α − y<sub>c</sub>′ + y<sub>t</sub>′, the cross terms in y<sub>t</sub>′ cancel:</p>
+  $$c_d = \frac{4}{\beta}\left[\alpha^2 + 2\alpha\Delta\alpha + K_2 + K_3\right]\ \xrightarrow{\ \Delta\alpha = 0\ }\ \frac4\beta\left[\alpha^2 + K_2 + K_3\right].$$
+  <p>Three separate contributions: drag due to lift (α²), due to camber (K₂) and due to thickness (K₃). All are <b>wave drag</b>: they exist in inviscid supersonic flow, carried away by the shock and expansion waves. Equivalently, c<sub>d</sub> = (4/β)[(α + Δα)² + (K₂ − Δα²) + K₃]; some equation sheets write (α + Δα)² + K₂ + K₃, with K₂ measured from the line joining the leading and trailing edges.</p>
+
+  <h2 id="cm"><span class="sec">Section 13.5</span>Moment coefficient</h2>
+  <p>Taking moments about the leading edge (nose-up positive), a pressure difference behind the leading edge pushing down gives a nose-down moment:</p>
+  $$c_{m,LE} = \int_0^1(C_{p,u} - C_{p,l})\,x\,dx = \frac4\beta\left[K_1 - \frac{\alpha}{2}\right].$$
+  <p>For a flat plate c<sub>m,LE</sub> = −2α/β = −c<sub>l</sub>/2: the center of pressure is at <b>mid-chord</b>, not at the quarter chord as in subsonic thin-airfoil theory. That aft shift of the aerodynamic center as an airplane goes supersonic increases its static margin and trim drag.</p>
+</div>
+
+<section class="lab" id="lab1">
+  <div class="lab-head"><span class="num">Interactive 1</span><span class="title">Build a thin supersonic airfoil</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl inline"><span>Thickness</span><div class="seg" id="aT" data-value="par"><button data-value="none" aria-pressed="false">none</button><button data-value="dia" aria-pressed="false">diamond</button><button data-value="par" aria-pressed="true">biconvex</button></div></div>
+    <div class="ctl"><label for="atc">t/c <output for="atc"></output></label><input type="range" id="atc" min="0" max="0.12" step="0.005" value="0.05" data-dec="3"></div>
+    <div class="ctl inline"><span>Camber</span><div class="seg" id="aC" data-value="none"><button data-value="none" aria-pressed="true">none</button><button data-value="par" aria-pressed="false">parabolic</button><button data-value="lin" aria-pressed="false">straight, −δx</button></div></div>
+    <div class="ctl"><label for="ah">camber h (or δ) <output for="ah"></output></label><input type="range" id="ah" min="0" max="0.05" step="0.0025" value="0.02" data-dec="4"></div>
+    <div class="ctl"><label for="aa">α <output for="aa"></output></label><input type="range" id="aa" min="-6" max="10" step="0.25" value="2" data-dec="2" data-unit="°"></div>
+    <div class="ctl"><label for="aM">M∞ <output for="aM"></output></label><input type="range" id="aM" min="1.2" max="5" step="0.05" value="2" data-dec="2"></div>
+    <div id="ro1" class="readout"></div>
+  </div>
+  <div class="views">
+    <figure><div id="aS"></div><figcaption>Shape (thickness exaggerated ×4) at its angle of attack.</figcaption></figure>
+    <figure><div id="aP"></div><figcaption>C<sub>p</sub> on the upper (blue) and lower (red) surfaces from linear theory. The area between the curves is c<sub>l</sub>.</figcaption></figure>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="shapes"><span class="sec">Section 13.6</span>Common shapes and (L/D)<sub>max</sub></h2>
+  <table class="data text"><thead><tr><th>Shape (t = maximum thickness)</th><th>y<sub>t</sub>′</th><th>K₃</th><th>c<sub>d</sub> at α (no camber)</th></tr></thead><tbody>
+    <tr><td>Flat plate</td><td>0</td><td>0</td><td>4α²/β</td></tr>
+    <tr><td>Diamond (double wedge)</td><td>±t/c</td><td>(t/c)²</td><td>(4/β)[α² + (t/c)²]</td></tr>
+    <tr><td>Biconvex / parabolic, y<sub>t</sub> = 2(t/c)x(1 − x)</td><td>2(t/c)(1 − 2x)</td><td>(4/3)(t/c)²</td><td>(4/β)[α² + (4/3)(t/c)²]</td></tr>
+    <tr><td>Parabolic camber y<sub>c</sub> = 4hx(1 − x)</td><td>(camber: y<sub>c</sub>′ = 4h(1 − 2x))</td><td>K₂ = (16/3)h², K₁ = −(2/3)h</td><td>adds (4/β)(16/3)h²</td></tr>
+  </tbody></table>
+  <p>For a fixed maximum thickness, the diamond has the least thickness drag. Since c<sub>l</sub> = 4α/β and c<sub>d</sub> = (4/β)(α² + K), the factor 4/β cancels in L/D:</p>
+  $$\frac{L}{D} = \frac{\alpha}{\alpha^2 + K},\qquad \frac{d(L/D)}{d\alpha} = 0\ \Rightarrow\ \alpha^* = \sqrt K,\qquad \left(\frac LD\right)_{\max} = \frac{1}{2\sqrt K},$$
+  <p>with K = K₂ + K₃. For the biconvex section, α* = (2/√3)(t/c) and (L/D)<sub>max</sub> = (√3/4)/(t/c); a 5% thick section gives about 8.7 (and less once skin friction is added). At the optimum, drag due to lift equals the drag due to thickness and camber.</p>
+</div>
+
+<section class="lab" id="lab2">
+  <div class="lab-head"><span class="num">Interactive 2</span><span class="title">Lift slope across the Mach range, and L/D</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="bM">M∞ <output for="bM"></output></label><input type="range" id="bM" min="0" max="4" step="0.01" value="2" data-dec="2"></div>
+    <div class="ctl"><label for="btc">biconvex t/c <output for="btc"></output></label><input type="range" id="btc" min="0.02" max="0.1" step="0.005" value="0.05" data-dec="3"></div>
+    <div id="ro2" class="readout"></div>
+  </div>
+  <div class="views two-up">
+    <figure><div id="bL"></div><figcaption>dc<sub>l</sub>/dα: 2π/√(1 − M²) (Prandtl–Glauert) below M ≈ 0.85 and 4/√(M² − 1) above M ≈ 1.2. Linear theory fails in the transonic gap.</figcaption></figure>
+    <figure><div id="bD"></div><figcaption>L/D versus α for the biconvex section (wave drag only), with the maximum.</figcaption></figure>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="regimes"><span class="sec">Section 13.7</span>Subsonic versus supersonic airfoils</h2>
+  <ul>
+    <li>Subsonic (inviscid): no drag, lift slope 2π/√(1 − M²) rising with M, aerodynamic center at the quarter chord, rounded leading edges help.</li>
+    <li>Supersonic: wave drag from lift, camber and thickness; lift slope 4/√(M² − 1) falling with M; center of pressure at mid-chord for a flat plate; sharp leading edges and thin sections (a blunt nose makes a detached bow shock with large drag).</li>
+  </ul>
+</div>
+
+<div class="prose"><h2 id="key"><span class="sec">Section 13.8</span>Key equations</h2></div>
+<div class="keyeq">
+  <div><h4>Pressure</h4>
+    $$C_p = \frac{2\theta}{\beta},\quad \beta = \sqrt{M_\infty^2 - 1},\quad \theta_u = y_u' - \alpha,\quad \theta_l = \alpha - y_l'$$
+    $$y_{u,l} = y_c \pm y_t,\quad \Delta\alpha = -\int y_c'dx,\ K_1 = \int y_c'x\,dx,\ K_2 = \int y_c'^2dx,\ K_3 = \int y_t'^2dx$$</div>
+  <div><h4>Coefficients</h4>
+    $$c_l = \frac{4(\alpha + \Delta\alpha)}{\beta},\qquad c_d = \frac4\beta\left[\alpha^2 + 2\alpha\Delta\alpha + K_2 + K_3\right]$$
+    $$c_{m,LE} = \frac4\beta\left[K_1 - \frac\alpha2\right],\qquad \left(\frac LD\right)_{\max} = \frac1{2\sqrt{K_2 + K_3}}\ (\Delta\alpha = 0)$$</div>
+</div>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 13.9</span>Worked examples</h2></div>
+<div class="tabs">
+  <div class="tablist"><span class="tab-title">Worked examples</span><button>Ex 13.1 · Biconvex</button><button>Ex 13.2 · Camber + diamond</button><button>Ex 13.3 · Tilted camber line</button></div>
+  <div class="panel"><p>A biconvex airfoil, y<sub>u,l</sub> = ±2(t/c)x(1 − x) with t/c = 0.05, is at α = 2° at M∞ = 2. Find c<sub>l</sub>, c<sub>d</sub>, c<sub>m,LE</sub> and (L/D)<sub>max</sub>.</p>
+    <details><summary>Solution</summary><p>β = √3 = 1.732; α = 0.03491 rad. K₃ = (4/3)(0.05)² = 0.003333; no camber. c<sub>l</sub> = 4(0.03491)/1.732 = 0.0806. c<sub>d</sub> = (4/1.732)(0.001218 + 0.003333) = 0.01051. c<sub>m,LE</sub> = −2α/β = −0.0403. (L/D)<sub>max</sub> = 1/(2√0.003333) = 8.66 at α* = √0.003333 = 0.0577 rad = 3.31°.</p></details></div>
+  <div class="panel"><p>An airfoil has parabolic camber y<sub>c</sub> = 4hx(1 − x) with h = 0.02 and a diamond thickness distribution with t/c = 0.04. At α = 3° and M∞ = 2.5 find c<sub>l</sub>, c<sub>d</sub>, c<sub>m,LE</sub> and the C<sub>p</sub> on both surfaces just behind the leading edge.</p>
+    <details><summary>Solution</summary><p>β = 2.291, α = 0.05236. Δα = 0; K₁ = −2h/3 = −0.01333; K₂ = 16h²/3 = 0.002133; K₃ = (0.04)² = 0.0016.</p>
+    <p>c<sub>l</sub> = 4α/β = 0.0914. c<sub>d</sub> = (4/β)(0.002742 + 0.002133 + 0.0016) = 0.01130. c<sub>m,LE</sub> = (4/β)(−0.01333 − 0.02618) = −0.0690.</p>
+    <p>At x → 0: y<sub>c</sub>′ = 4h = 0.08, y<sub>t</sub>′ = 0.04. θ<sub>u</sub> = 0.08 + 0.04 − 0.05236 = 0.06764 → C<sub>p,u</sub> = 0.0590; θ<sub>l</sub> = 0.05236 − 0.08 + 0.04 = 0.01236 → C<sub>p,l</sub> = 0.0108. (Camber makes the upper nose a compression and moves the load aft; the moment is more nose-down than −c<sub>l</sub>/2 = −0.0457.)</p></details></div>
+  <div class="panel"><p>The surfaces are y<sub>u,l</sub> = ±A x(1 − x) − δx with A = 0.08, δ = 0.015, at α = 0 and M∞ = 2.2. Find c<sub>l</sub> and c<sub>d</sub>.</p>
+    <details><summary>Solution</summary><p>Camber y<sub>c</sub> = −δx (a straight line: the trailing edge is δc below the leading edge), thickness y<sub>t</sub> = Ax(1 − x), y<sub>t</sub>′ = A(1 − 2x), K₃ = A²/3 = 0.002133. Δα = δ = 0.015, K₂ = δ² = 0.000225, K₁ = −δ/2. The airfoil is simply a symmetric section at an effective angle α + δ. β = 1.960.</p>
+    <p>c<sub>l</sub> = 4(0 + 0.015)/1.960 = 0.0306. c<sub>d</sub> = (4/β)[α² + 2αΔα + K₂ + K₃] = (4/β)[δ² + K₃] = (4/β)[(α + δ)² + K₃] = 2.041(0.000225 + 0.002133) = 0.00481.</p></details></div>
+</div>
+
+<div class="prose">
+  <h2 id="check"><span class="sec">Section 13.10</span>Check your understanding</h2>
+  <div class="selfcheck">
+    <div class="sc"><p>If an airfoil's thickness increases, what happens to c<sub>l</sub> and c<sub>d</sub> in linear supersonic theory?</p><details><summary>Answer</summary><p>c<sub>l</sub> is unchanged; c<sub>d</sub> increases by (4/β)ΔK₃.</p></details></div>
+    <div class="sc"><p>Where is the center of pressure of a flat plate in supersonic flow?</p><details><summary>Answer</summary><p>At mid-chord: ΔC<sub>p</sub> = 4α/β is uniform.</p></details></div>
+    <div class="sc"><p>Does increasing the Mach number (above about 1.2) increase or decrease the lift-curve slope?</p><details><summary>Answer</summary><p>Decrease: 4/√(M² − 1).</p></details></div>
+  </div>
+  <h2 id="practice"><span class="sec">Section 13.11</span>Practice problem generator</h2>
+</div>
+<div id="gen"></div>
+</main>
+<script src="../../assets/js/gasdyn.js"></script>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/aae334/engine.js"></script>
+<script src="../../assets/js/aae334/gen-exam2.js"></script>
+<script src="../../assets/js/aae334/gen-lessons.js"></script>
+<script src="../../assets/js/aae334/gen-final.js"></script>
+<script src="../../assets/js/aae334/lessons.js"></script>
+<script>
+(function () {
+  const D = Math.PI / 180, fmt = UI.fmt;
+  UI.wire("#lab1", () => {
+    const T = UI.seg("aT"), tc = UI.val("atc"), C = UI.seg("aC"), h = UI.val("ah"), al = UI.val("aa") * D, M = UI.val("aM"), b = Math.sqrt(M * M - 1);
+    const yt = x => T === "none" ? 0 : T === "dia" ? tc * (x < 0.5 ? x : 1 - x) : 2 * tc * x * (1 - x), dyt = x => T === "none" ? 0 : T === "dia" ? (x < 0.5 ? tc : -tc) : 2 * tc * (1 - 2 * x);
+    const yc = x => C === "par" ? 4 * h * x * (1 - x) : C === "lin" ? -h * x : 0, dyc = x => C === "par" ? 4 * h * (1 - 2 * x) : C === "lin" ? -h : 0;
+    const r = AQF.linearAirfoil(x => dyc(x) + dyt(x), x => dyc(x) - dyt(x), M, al);
+    const xs = UI.linspace(0.0005, 0.9995, 400);
+    UI.plot("#aP", { xlabel: "x/c", ylabel: "C_p", h: 280, series: [{ x: xs, y: xs.map(x => 2 * (dyc(x) + dyt(x) - al) / b), c: 4, width: 2.3, label: "upper" }, { x: xs, y: xs.map(x => 2 * (al - dyc(x) + dyt(x)) / b), c: 1, width: 2.3, label: "lower" }], hlines: [{ y: 0, c: 6 }], legend: "tr" });
+    const W = 640, H = 150, s = 520, x0 = 60, y0 = 75, ex = 4, P = (x, y) => [x0 + s * (x * Math.cos(al) + ex * y * Math.sin(al)), y0 - s * (-x * Math.sin(al) + ex * y * Math.cos(al))];
+    const up = xs.map(x => P(x, yc(x) + yt(x))), lo = xs.map(x => P(x, yc(x) - yt(x))).reverse();
+    document.getElementById("aS").innerHTML = `<svg viewBox="0 0 ${W} ${H}" class="diagram" style="width:100%"><line x1="5" x2="50" y1="${y0}" y2="${y0}" stroke="var(--muted)"/><text x="5" y="${y0 - 6}" font-size="11" fill="var(--muted)">V∞ →</text><path d="M${up.concat(lo).map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" L")} Z" fill="var(--surface-2)" stroke="var(--text)"/></svg>`;
+    const K3 = T === "none" ? 0 : T === "dia" ? tc * tc : 4 / 3 * tc * tc, K2 = C === "par" ? 16 * h * h / 3 : C === "lin" ? h * h : 0, K1 = C === "par" ? -2 * h / 3 : C === "lin" ? -h / 2 : 0, Da = C === "lin" ? h : 0;
+    UI.readout("#ro1", [["β", fmt(b, 4)], ["Δα, K₁, K₂, K₃", `${fmt(Da, 3)}, ${fmt(K1, 3)}, ${fmt(K2, 3)}, ${fmt(K3, 3)}`], ["c_l", fmt(r.cl, 4)], ["c_d", fmt(r.cd, 4)], ["c_m,LE", fmt(r.cm, 4)], ["x_cp/c = −c_m,LE/c_l", Math.abs(r.cl) > 1e-6 ? fmt(-r.cm / r.cl, 4) : "—"], ["L/D (wave drag only)", r.cd > 1e-9 ? fmt(r.cl / r.cd, 4) : "∞"]]);
+    UI.live("#lab1", `c_l = ${fmt(r.cl, 4)}, c_d = ${fmt(r.cd, 4)}`);
+  });
+  UI.wire("#lab2", () => {
+    const M = UI.val("bM"), tc = UI.val("btc"), sub = UI.linspace(0, 0.85, 80), sup = UI.linspace(1.2, 4, 120);
+    UI.plot("#bL", { xlabel: "M∞", ylabel: "dc_l/dα (rad⁻¹)", h: 280, ylim: [0, 14], xlim: [0, 4], series: [{ x: sub, y: sub.map(m => 2 * Math.PI / Math.sqrt(1 - m * m)), c: 4, width: 2.3, label: "Prandtl–Glauert" }, { x: sup, y: sup.map(m => 4 / Math.sqrt(m * m - 1)), c: 1, width: 2.3, label: "Ackeret" }], bands: [{ x0: 0.85, x1: 1.2, label: "transonic" }], vlines: [{ x: M, c: 6 }], legend: "tr" });
+    const K = 4 / 3 * tc * tc, as = UI.linspace(0, 12, 121);
+    UI.plot("#bD", { xlabel: "α (deg)", ylabel: "L/D", h: 280, series: [{ x: as, y: as.map(a => (a * D) / ((a * D) ** 2 + K)), c: 4, width: 2.3 }], points: [{ x: Math.sqrt(K) / D, y: 1 / (2 * Math.sqrt(K)), c: 1, label: "max" }] });
+    const sl = M < 0.85 ? 2 * Math.PI / Math.sqrt(1 - M * M) : M > 1.2 ? 4 / Math.sqrt(M * M - 1) : NaN;
+    UI.readout("#ro2", [["dc_l/dα at this M", isFinite(sl) ? fmt(sl, 4) + " /rad = " + fmt(sl * D, 4) + " /deg" : "transonic: linear theory not valid"], ["α* = √K₃", fmt(Math.sqrt(K) / D, 4) + "°"], ["(L/D)max = 1/(2√K₃)", fmt(1 / (2 * Math.sqrt(K)), 4)]]);
+    UI.live("#lab2", isFinite(sl) ? `slope ${fmt(sl, 3)}/rad` : "transonic");
+  });
+  AQL.practice("#gen", ["F-linear-c", "p2f-linear"]);
+})();
+</script>
+</body>
+</html>

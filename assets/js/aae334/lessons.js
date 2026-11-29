@@ -14,7 +14,11 @@
     { slug: "isentropic", n: 7, title: "Energy equation and isentropic flow", lec: "Lecture 21", exam: 2, blurb: "h₀, T₀, p₀, sonic conditions, speed of sound, when compressibility matters." },
     { slug: "shocks", n: 8, title: "Normal and moving shocks", lec: "Lectures 21–22", exam: 2, blurb: "Jump relations, trends with M₁, entropy and p₀ loss, frame changes for moving shocks." },
     { slug: "pitot", n: 9, title: "Pitot probes", lec: "Lecture 22", exam: 2, blurb: "Incompressible, subsonic compressible and supersonic (Rayleigh–Pitot) probe analysis." },
-    { slug: "nozzles", n: 10, title: "Quasi-1D flow and nozzles", lec: "Lectures 23–24", exam: "F", blurb: "Area–velocity relation, A/A*, choking, mass flow, over- and underexpanded nozzles." },
+    { slug: "nozzles", n: 10, title: "Quasi-1D flow, nozzles and rockets", lec: "Lectures 23–24, HW 10", exam: "F", blurb: "Area–velocity relation, A/A*, choking, back-pressure regimes, mass flow, rocket thrust and Isp." },
+    { slug: "oblique", n: 11, title: "Oblique shocks and reflections", lec: "HW 11", exam: "F", blurb: "θ–β–M relation, weak and strong shocks, detachment, wedge vs cone, regular and Mach reflections." },
+    { slug: "expansion", n: 12, title: "Expansion fans and shock-expansion theory", lec: "HW 11", exam: "F", blurb: "Prandtl–Meyer function, turning a supersonic stream, flat-plate, diamond and triangular airfoils." },
+    { slug: "supersonic-airfoils", n: 13, title: "Linearized supersonic airfoils", lec: "HW 12", exam: "F", blurb: "C_p = 2θ/β, camber and thickness integrals, lift, wave drag, moment, (L/D)max." },
+    { slug: "compressibility", n: 14, title: "Subsonic compressibility and critical Mach", lec: "HW 12", exam: "F", blurb: "Prandtl–Glauert, Kármán–Tsien, Laitone, C_p,cr, critical and drag-divergence Mach, sweep." },
   ];
 
   function pager() {
@@ -25,7 +29,7 @@
     const nav = document.createElement("nav");
     nav.className = "pager";
     nav.innerHTML = `<span>${prev ? `<a href="${prev.slug}.html">← ${prev.n}. ${prev.title}</a>` : `<a href="../index.html#lessons">← All AAE 334 lessons</a>`}</span>
-      <span>${next ? `<a href="${next.slug}.html">${next.n}. ${next.title} →</a>` : `<a href="../exam2.html">Exam 2 review →</a>`}</span>`;
+      <span>${next ? `<a href="${next.slug}.html">${next.n}. ${next.title} →</a>` : `<a href="../final.html">Final review →</a>`}</span>`;
     document.querySelector("main").append(nav);
   }
 

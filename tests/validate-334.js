@@ -71,6 +71,11 @@ for (const id of AQ.ORDER) {
     if (p.type === "match" && new Set(p.answers).size !== p.answers.length) bad++;
     if (p.verify) { ver++; if (!p.verify()) bad++; }
   }
+  // the engine retries a generator that throws or returns null; make sure that is rare, so no branch is silently dead
+  let thrown = 0, nulls = 0, firstErr = "";
+  for (let k = 0; k < 300; k++) { try { if (!AQ.TOPICS[id].gen(AQ.R)) nulls++; } catch (e) { thrown++; if (!firstErr) firstErr = e.message; } }
+  if (thrown) { bad++; console.log("   ", id, "threw", thrown, "times:", firstErr); }
+  if (nulls > 150) { bad++; console.log("   ", id, "returned null", nulls, "times out of 300"); }
   n++; if (bad) fails++;
   console.log(`${bad ? "FAIL" : "ok  "}  generator ${id}: ${made} built, ${ver} verified, ${bad} problems`);
 }

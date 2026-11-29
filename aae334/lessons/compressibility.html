@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subsonic Compressibility and Critical Mach · AAE 334 · Learn Hypersonics</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-section="aae334" data-gamma="off" data-l334="compressibility">
+<main>
+<div class="prose">
+  <div class="eyebrow">AAE 334 · Lesson 14 · HW 12 · Final</div>
+  <h1>Subsonic Compressibility and Critical Mach</h1>
+  <p class="lead">An airfoil designed with incompressible theory still works at Mach 0.6 or 0.7, but its pressures, lift and moment are all larger in magnitude. Compressibility corrections scale the low-speed results up, and the critical pressure coefficient tells you when the flow first goes supersonic somewhere on the airfoil, the start of the transonic drag rise.</p>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#pg">The Prandtl–Glauert rule</a></li>
+    <li><a href="#better">Kármán–Tsien and Laitone</a></li>
+    <li><a href="#coeffs">Lift, moment and lift slope</a></li>
+    <li><a href="#cpcr">The critical pressure coefficient</a></li>
+    <li><a href="#mcr">Critical Mach number</a></li>
+    <li><a href="#transonic">Drag divergence and how to delay it</a></li>
+    <li><a href="#key">Key equations</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+    <li><a href="#check">Check your understanding</a></li>
+    <li><a href="#practice">Practice problem generator</a></li>
+  </ol></nav>
+
+  <h2 id="pg"><span class="sec">Section 14.1</span>The Prandtl–Glauert rule</h2>
+  <div class="deriv"><b>Derivation</b>
+  <p>For small disturbances in subsonic flow the perturbation potential satisfies \((1 - M_\infty^2)\phi_{xx} + \phi_{yy} = 0\). With β = √(1 − M∞²), stretch the y coordinate: ξ = x, η = βy, and let \(\bar\phi = \beta\phi\). Then \(\bar\phi_{\xi\xi} + \bar\phi_{\eta\eta} = 0\), Laplace's equation: an incompressible flow about a related airfoil with the same shape (to first order). Carrying the scaling through the surface boundary condition and C<sub>p</sub> = −2u′/V∞ gives</p>
+  </div>
+  $$\boxed{\;C_p = \frac{C_{p0}}{\sqrt{1 - M_\infty^2}}\;}$$
+  <p>where C<sub>p0</sub> is the incompressible pressure coefficient at the same point. Compressibility amplifies every pressure coefficient by 1/β: 1.25 at M = 0.6, 1.40 at M = 0.7. Being a linear theory, it under-predicts the effect near suction peaks and is unreliable above about M = 0.7 or once the flow is near critical.</p>
+
+  <h2 id="better"><span class="sec">Section 14.2</span>Kármán–Tsien and Laitone</h2>
+  <p>Better corrections keep some of the nonlinearity:</p>
+  $$\text{Kármán–Tsien: } C_p = \frac{C_{p0}}{\sqrt{1 - M_\infty^2} + \dfrac{M_\infty^2}{1 + \sqrt{1 - M_\infty^2}}\dfrac{C_{p0}}{2}},\qquad
+  \text{Laitone: } C_p = \frac{C_{p0}}{\sqrt{1 - M_\infty^2} + \dfrac{M_\infty^2\left(1 + \frac{\gamma - 1}{2}M_\infty^2\right)}{2\sqrt{1 - M_\infty^2}}C_{p0}} .$$
+  <p>For a suction peak (C<sub>p0</sub> &lt; 0) the extra term reduces the denominator, so both give more negative values than Prandtl–Glauert: |Laitone| &gt; |Kármán–Tsien| &gt; |Prandtl–Glauert|. Kármán–Tsien agrees well with experiment up to near-critical conditions. Watch the √(1 − M²) in the denominator of Laitone's second term.</p>
+</div>
+
+<section class="lab" id="lab1">
+  <div class="lab-head"><span class="num">Interactive 1</span><span class="title">Three compressibility corrections</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="cC">Incompressible C<sub>p0</sub> <output for="cC"></output></label><input type="range" id="cC" min="-1.5" max="0.5" step="0.01" value="-0.5" data-dec="2"></div>
+    <div class="ctl"><label for="cM">M∞ <output for="cM"></output></label><input type="range" id="cM" min="0" max="0.9" step="0.01" value="0.7" data-dec="2"></div>
+    <div id="ro1" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="cP"></div><figcaption>C<sub>p</sub> versus M∞ by each rule (note the reversed axis: suction up), with C<sub>p,cr</sub>. Where a curve crosses C<sub>p,cr</sub> is that rule's critical Mach number.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="coeffs"><span class="sec">Section 14.3</span>Lift, moment and lift slope</h2>
+  <p>Lift and moment coefficients are integrals of C<sub>p</sub>, so they scale the same way:</p>
+  $$c_l = \frac{c_{l,0}}{\sqrt{1 - M_\infty^2}},\qquad c_m = \frac{c_{m,0}}{\sqrt{1 - M_\infty^2}},\qquad \frac{(dc_l/d\alpha)_2}{(dc_l/d\alpha)_1} = \frac{\sqrt{1 - M_1^2}}{\sqrt{1 - M_2^2}} .$$
+  <p>The zero-lift angle and the aerodynamic center (the quarter chord, in thin-airfoil theory) do not change; the lift curve just gets steeper and the nose-down moment stronger. Increasing the Mach number in subsonic flow therefore <b>increases</b> the lift slope, the opposite of supersonic flow (Lesson 13).</p>
+
+  <h2 id="cpcr"><span class="sec">Section 14.4</span>The critical pressure coefficient</h2>
+  <p>The local Mach number M on the airfoil is related to the local C<sub>p</sub> through the isentropic relations (p₀ is the same everywhere outside the boundary layer): \(C_p = \frac{2}{\gamma M_\infty^2}\left(\frac{p}{p_\infty} - 1\right)\) with \(\frac{p}{p_\infty} = \left(\frac{1 + \frac{\gamma-1}2M_\infty^2}{1 + \frac{\gamma-1}2M^2}\right)^{\gamma/(\gamma-1)}\). Setting M = 1 gives the value of C<sub>p</sub> at which the local flow is just sonic:</p>
+  $$\boxed{\;C_{p,cr} = \frac{2}{\gamma M_\infty^2}\left[\left(\frac{2 + (\gamma - 1)M_\infty^2}{\gamma + 1}\right)^{\gamma/(\gamma-1)} - 1\right]\;}$$
+  <p>It depends only on M∞ (and γ), not on the airfoil: −1.29 at M∞ = 0.6, −0.78 at 0.7, −0.43 at 0.8 and 0 at 1. As M∞ rises, less acceleration is needed to reach sonic speed.</p>
+
+  <h2 id="mcr"><span class="sec">Section 14.5</span>Critical Mach number</h2>
+  <p>The <b class="term">critical Mach number</b> M<sub>cr</sub> is the freestream Mach number at which the flow first reaches M = 1 somewhere on the body: at the minimum-pressure point, when C<sub>p,min</sub>(M∞) = C<sub>p,cr</sub>(M∞). With Prandtl–Glauert,</p>
+  $$\frac{C_{p0,\min}}{\sqrt{1 - M_{cr}^2}} = \frac{2}{\gamma M_{cr}^2}\left[\left(\frac{2 + (\gamma-1)M_{cr}^2}{\gamma+1}\right)^{\gamma/(\gamma-1)} - 1\right],$$
+  <p>which is solved by trial and error or graphically (Interactive 1). On the exam you are more likely to be asked whether a flow at a given M∞ is <b>subcritical</b> (C<sub>p,min</sub> less negative than C<sub>p,cr</sub>) or <b>supercritical</b> (more negative). Thicker or more cambered airfoils, or higher angles of attack, have a more negative C<sub>p0,min</sub> and so a lower M<sub>cr</sub>. The point on a measured C<sub>p</sub> plot that matters for M<sub>cr</sub> is the minimum-pressure (suction-peak) point.</p>
+
+  <h2 id="transonic"><span class="sec">Section 14.6</span>Drag divergence and how to delay it</h2>
+  <p>Above M<sub>cr</sub> a pocket of supersonic flow forms on the upper surface, ended by a shock. A little above M<sub>cr</sub> the shock strengthens and induces boundary-layer separation, and the drag coefficient rises sharply: the <b>drag-divergence Mach number</b>. Ways to push these up:</p>
+  <ul>
+    <li><b>Thinner airfoils</b> (smaller suction peak).</li>
+    <li><b>Wing sweep</b>: the wing responds to the normal component M∞ cos Λ, raising M<sub>cr</sub> and M<sub>dd</sub>.</li>
+    <li><b>Supercritical airfoils</b> (Whitcomb): a flat upper surface keeps the supersonic pocket weak and ends it with a weak shock, with aft camber for lift. This raises the <b>drag-divergence Mach number</b>; M<sub>cr</sub> itself barely changes and C<sub>p,cr</sub> does not change at all.</li>
+    <li><b>The area rule</b> (Whitcomb): smoothing the aircraft's total cross-sectional area distribution reduces the transonic wave-drag rise of the whole configuration (the "coke-bottle" fuselage). It does not raise the critical Mach number.</li>
+  </ul>
+</div>
+
+<section class="lab" id="lab2">
+  <div class="lab-head"><span class="num">Interactive 2</span><span class="title">c<sub>l</sub> and c<sub>m</sub> of a cambered airfoil at Mach</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="lA0">α<sub>L=0</sub> <output for="lA0"></output></label><input type="range" id="lA0" min="-4" max="0" step="0.1" value="-1.5" data-dec="1" data-unit="°"></div>
+    <div class="ctl"><label for="lCm">c<sub>m,c/4</sub> (incompressible) <output for="lCm"></output></label><input type="range" id="lCm" min="-0.1" max="0" step="0.005" value="-0.02" data-dec="3"></div>
+    <div class="ctl"><label for="lM">M∞ <output for="lM"></output></label><input type="range" id="lM" min="0" max="0.85" step="0.01" value="0.6" data-dec="2"></div>
+    <div class="ctl"><label for="lA">α (for the right plot) <output for="lA"></output></label><input type="range" id="lA" min="-4" max="10" step="0.5" value="3" data-dec="1" data-unit="°"></div>
+    <div id="ro2" class="readout"></div>
+  </div>
+  <div class="views two-up">
+    <figure><div id="lL"></div><figcaption>c<sub>l</sub>(α) at M = 0 and at the chosen M∞ (thin-airfoil theory + Prandtl–Glauert). Both pass through α<sub>L=0</sub>.</figcaption></figure>
+    <figure><div id="lV"></div><figcaption>c<sub>l</sub> and c<sub>m,c/4</sub> versus M∞ at the chosen α.</figcaption></figure>
+  </div>
+</section>
+
+<div class="prose"><h2 id="key"><span class="sec">Section 14.7</span>Key equations</h2></div>
+<div class="keyeq">
+  <div><h4>Corrections</h4>
+    $$C_p = \frac{C_{p0}}{\beta}\ (\text{PG}),\quad \beta = \sqrt{1 - M_\infty^2}$$
+    $$C_p = \frac{C_{p0}}{\beta + \frac{M_\infty^2}{1+\beta}\frac{C_{p0}}2}\ (\text{KT}),\quad C_p = \frac{C_{p0}}{\beta + \frac{M_\infty^2(1 + \frac{\gamma-1}2M_\infty^2)}{2\beta}C_{p0}}\ (\text{Laitone})$$
+    $$c_l = c_{l0}/\beta,\quad c_m = c_{m0}/\beta$$</div>
+  <div><h4>Critical conditions</h4>
+    $$C_{p,cr} = \frac{2}{\gamma M_\infty^2}\left[\left(\frac{2 + (\gamma-1)M_\infty^2}{\gamma+1}\right)^{\frac{\gamma}{\gamma-1}} - 1\right]$$
+    <p>Supercritical if C<sub>p,min</sub> &lt; C<sub>p,cr</sub> (more negative). M<sub>cr</sub>: C<sub>p,min</sub>(M) = C<sub>p,cr</sub>(M).</p></div>
+</div>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 14.8</span>Worked examples</h2></div>
+<div class="tabs">
+  <div class="tablist"><span class="tab-title">Worked examples</span><button>Ex 14.1 · Corrections</button><button>Ex 14.2 · Critical?</button><button>Ex 14.3 · Lift slope</button><button>Ex 14.4 · c<sub>l</sub> and c<sub>m</sub></button></div>
+  <div class="panel"><p>An airfoil has C<sub>p0,min</sub> = −0.50 in low-speed flow. Find C<sub>p,min</sub> at M∞ = 0.7 by the three rules.</p>
+    <details><summary>Solution</summary><p>β = √0.51 = 0.7141, M² = 0.49. PG: −0.5/0.7141 = −0.700. KT: −0.5/[0.7141 + (0.49/1.7141)(−0.25)] = −0.5/0.6426 = −0.778. Laitone: −0.5/[0.7141 + 0.49(1.098)/(1.4283)(−0.5)] = −0.5/0.5258 = −0.951.</p></details></div>
+  <div class="panel"><p>Is the flow of Ex 14.1 at M∞ = 0.7 subcritical or supercritical? Estimate M<sub>cr</sub> (Prandtl–Glauert).</p>
+    <details><summary>Solution</summary><p>C<sub>p,cr</sub>(0.7) = (2/(1.4·0.49))[(2.196/2.4)<sup>3.5</sup> − 1] = −0.779. By Prandtl–Glauert C<sub>p,min</sub> = −0.700 &gt; −0.779: subcritical. But Kármán–Tsien gives −0.778, essentially critical, and Laitone −0.951, supercritical: the airfoil is right at the edge. Solving C<sub>p,min</sub>(M) = C<sub>p,cr</sub>(M) with PG: M<sub>cr</sub> ≈ 0.716.</p></details></div>
+  <div class="panel"><p>An airfoil's lift slope measured at M = 0.3 is 0.11 per degree. What is it at M = 0.7?</p>
+    <details><summary>Solution</summary><p>0.11 × √(1 − 0.09)/√(1 − 0.49) = 0.11 × 0.9539/0.7141 = 0.147 per degree.</p></details></div>
+  <div class="panel"><p>A thin cambered airfoil has α<sub>L=0</sub> = −1.5° and c<sub>m,c/4</sub> = −0.02 in incompressible flow. Find c<sub>l</sub> and c<sub>m,c/4</sub> at α = 3° and M∞ = 0.6.</p>
+    <details><summary>Solution</summary><p>c<sub>l,0</sub> = 2π(3° + 1.5°)(π/180) = 0.4935. β = 0.8: c<sub>l</sub> = 0.617, c<sub>m,c/4</sub> = −0.025. (A common slip: using α + α<sub>L=0</sub> = 1.5° instead of α − α<sub>L=0</sub> = 4.5°.)</p></details></div>
+</div>
+
+<div class="prose">
+  <h2 id="check"><span class="sec">Section 14.9</span>Check your understanding</h2>
+  <div class="selfcheck">
+    <div class="sc"><p>Which of these increases the critical Mach number: more thickness, more sweep, more camber, the area rule?</p><details><summary>Answer</summary><p>More sweep. Thickness and camber lower it; the area rule reduces transonic wave drag but does not change M<sub>cr</sub>.</p></details></div>
+    <div class="sc"><p>What is a supercritical airfoil designed to do?</p><details><summary>Answer</summary><p>Raise the drag-divergence Mach number by keeping the supersonic pocket weak and ending it with a weak shock.</p></details></div>
+    <div class="sc"><p>Two C<sub>p</sub> plots for the same airfoil and α show different suction peaks. Which was at the higher Mach number?</p><details><summary>Answer</summary><p>The one with the larger (more negative) peak: compressibility amplifies |C<sub>p</sub>|.</p></details></div>
+  </div>
+  <h2 id="practice"><span class="sec">Section 14.10</span>Practice problem generator</h2>
+</div>
+<div id="gen"></div>
+</main>
+<script src="../../assets/js/gasdyn.js"></script>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/aae334/engine.js"></script>
+<script src="../../assets/js/aae334/gen-exam2.js"></script>
+<script src="../../assets/js/aae334/gen-lessons.js"></script>
+<script src="../../assets/js/aae334/gen-final.js"></script>
+<script src="../../assets/js/aae334/lessons.js"></script>
+<script>
+(function () {
+  const D = Math.PI / 180, g = 1.4, fmt = UI.fmt;
+  const PG = (c, m) => c / Math.sqrt(1 - m * m), KT = (c, m) => { const b = Math.sqrt(1 - m * m); return c / (b + m * m / (1 + b) * c / 2); }, LA = (c, m) => { const b = Math.sqrt(1 - m * m); return c / (b + m * m * (1 + 0.2 * m * m) / (2 * b) * c); };
+  const CR = m => 2 / (g * m * m) * (Math.pow((2 + (g - 1) * m * m) / (g + 1), g / (g - 1)) - 1);
+  const mcr = fn => C => { if (C >= 0) return NaN; return GD.bisect(m => fn(C, m) - CR(m), 0.05, 0.99, 1e-9); };
+  UI.wire("#lab1", () => {
+    const C = UI.val("cC"), M = UI.val("cM"), ms = UI.linspace(0, 0.95, 191), ms2 = UI.linspace(0.3, 0.99, 140);
+    const clip = v => (isFinite(v) && v > -4 && v < 2 ? -v : NaN);
+    UI.plot("#cP", { xlabel: "M∞", ylabel: "−C_p", h: 320, xlim: [0, 1], ylim: [-0.6, 2.5], series: [{ x: ms, y: ms.map(m => clip(PG(C, m))), c: 4, width: 2.2, label: "Prandtl–Glauert" }, { x: ms, y: ms.map(m => clip(KT(C, m))), c: 3, width: 2.2, label: "Kármán–Tsien" }, { x: ms, y: ms.map(m => clip(LA(C, m))), c: 1, width: 2.2, label: "Laitone" }, { x: ms2, y: ms2.map(m => -CR(m)), c: 6, dash: true, width: 2, label: "C_p,cr" }], vlines: [{ x: M, c: 6 }], legend: "tl" });
+    const r = [["Prandtl–Glauert", PG(C, M)], ["Kármán–Tsien", KT(C, M)], ["Laitone", LA(C, M)]];
+    UI.readout("#ro1", r.map(([n, v]) => [n, fmt(v, 4)]).concat([["C_p,cr at this M∞", M > 0.05 ? fmt(CR(M), 4) : "—"], ["state (PG)", M > 0.05 && C < 0 ? (PG(C, M) < CR(M) ? "supercritical" : "subcritical") : "—"], ["M_cr (PG / KT / Laitone)", C < 0 ? [PG, KT, LA].map(fn => fmt(mcr(fn)(C), 3)).join(" / ") : "no suction peak"]]));
+    UI.live("#lab1", C < 0 ? `M_cr (PG) = ${fmt(mcr(PG)(C), 3)}` : "");
+  });
+  UI.wire("#lab2", () => {
+    const a0 = UI.val("lA0"), cm0 = UI.val("lCm"), M = UI.val("lM"), al = UI.val("lA"), b = Math.sqrt(1 - M * M), as = UI.linspace(-15, 15, 61), ms = UI.linspace(0, 0.95, 96);
+    const cl0 = a => 2 * Math.PI * (a - a0) * D;
+    UI.plot("#lL", { xlabel: "α (deg)", ylabel: "c_l", h: 280, series: [{ x: as, y: as.map(cl0), c: 6, dash: true, label: "M = 0" }, { x: as, y: as.map(a => cl0(a) / b), c: 4, width: 2.3, label: `M = ${M}` }], vlines: [{ x: a0, label: "α_L=0", c: 6 }], hlines: [{ y: 0, c: 6 }], legend: "tl" });
+    UI.plot("#lV", { xlabel: "M∞", ylabel: "value", h: 280, ylim: [-0.3, 2.5], series: [{ x: ms, y: ms.map(m => cl0(al) / Math.sqrt(1 - m * m)), c: 4, width: 2.3, label: "c_l" }, { x: ms, y: ms.map(m => cm0 / Math.sqrt(1 - m * m)), c: 1, width: 2.3, label: "c_m,c/4" }], vlines: [{ x: M, c: 6 }], legend: "tl" });
+    UI.readout("#ro2", [["c_l,0 at α", fmt(cl0(al), 4)], ["c_l at M∞", fmt(cl0(al) / b, 4)], ["c_m,c/4 at M∞", fmt(cm0 / b, 4)], ["lift slope", fmt(2 * Math.PI / b * D, 4) + " /deg"]]);
+    UI.live("#lab2", `c_l = ${fmt(cl0(al) / b, 4)}`);
+  });
+  AQL.practice("#gen", ["F-critical", "F-cpcr", "p2f-pg"]);
+})();
+</script>
+</body>
+</html>

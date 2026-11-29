@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oblique Shocks and Reflections · AAE 334 · Learn Hypersonics</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-section="aae334" data-gamma="off" data-l334="oblique">
+<main>
+<div class="prose">
+  <div class="eyebrow">AAE 334 · Lesson 11 · HW 11 · Final</div>
+  <h1>Oblique Shocks and Reflections</h1>
+  <p class="lead">When a supersonic stream meets a wedge or a compression corner, it turns through an oblique shock. The trick that makes oblique shocks easy is that only the velocity component normal to the shock "sees" a shock; the tangential component passes through unchanged. So everything from Lesson 8 still applies, with M₁ replaced by M₁ sin β.</p>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#waves">Mach waves and oblique shocks</a></li>
+    <li><a href="#decomp">Normal and tangential components</a></li>
+    <li><a href="#tbm">The θ–β–M relation</a></li>
+    <li><a href="#weak">Weak, strong and detached shocks</a></li>
+    <li><a href="#cone">Wedges versus cones</a></li>
+    <li><a href="#reflect">Shock reflection from a wall</a></li>
+    <li><a href="#key">Key equations and procedure</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+    <li><a href="#check">Check your understanding</a></li>
+    <li><a href="#practice">Practice problem generator</a></li>
+  </ol></nav>
+
+  <h2 id="waves"><span class="sec">Section 11.1</span>Mach waves and oblique shocks</h2>
+  <p>A tiny disturbance in a supersonic stream sends out a <b class="term">Mach wave</b> at the Mach angle \(\mu = \sin^{-1}(1/M)\) to the flow. A finite turn of the flow into itself (a wedge, a compression corner, the lower surface of an airfoil at angle of attack) coalesces these waves into an <b class="term">oblique shock</b> at a wave angle β with μ &lt; β ≤ 90°. A shock with β = 90° is the normal shock of Lesson 8. A turn <i>away</i> from the flow produces an expansion fan instead (Lesson 12).</p>
+
+  <h2 id="decomp"><span class="sec">Section 11.2</span>Normal and tangential components</h2>
+  <div class="deriv"><b>Derivation</b>
+  <p>Split the velocity on each side into a component normal to the shock (u) and one tangential to it (w). For a control volume around a piece of the shock:</p>
+  $$\rho_1u_1 = \rho_2u_2,\qquad \rho_1u_1w_1 = \rho_2u_2w_2\ \Rightarrow\ w_1 = w_2,$$
+  $$p_1 + \rho_1u_1^2 = p_2 + \rho_2u_2^2,\qquad h_1 + \tfrac12u_1^2 = h_2 + \tfrac12u_2^2\ \ (\text{the } w^2/2 \text{ terms cancel}).$$
+  <p>These are exactly the normal-shock equations written for the normal components. So the normal-shock relations (and table) apply with the normal Mach number</p>
+  </div>
+  $$M_{n1} = M_1\sin\beta,\qquad M_{n2} = M_2\sin(\beta - \theta),\qquad \frac{p_2}{p_1},\ \frac{\rho_2}{\rho_1},\ \frac{T_2}{T_1},\ \frac{p_{02}}{p_{01}} = \text{normal-shock values at } M_{n1}.$$
+  <p>The tangential velocity is unchanged, the normal velocity drops, so the flow turns toward the shock by the deflection angle θ. M<sub>n1</sub> must exceed 1, which is why β ≥ μ.</p>
+
+  <h2 id="tbm"><span class="sec">Section 11.3</span>The θ–β–M relation</h2>
+  <p>Geometry gives \(\tan\beta = u_1/w\) and \(\tan(\beta - \theta) = u_2/w\); dividing and using \(u_1/u_2 = \rho_2/\rho_1\) from the normal-shock relation at M<sub>n1</sub>:</p>
+  $$\boxed{\;\tan\theta = 2\cot\beta\;\frac{M_1^2\sin^2\beta - 1}{M_1^2(\gamma + \cos2\beta) + 2}\;}$$
+  <p>On exams this is read from the <a href="../tables.html#tbm">θ–β–M chart</a>: given M₁ and θ, find β (try to read within about 0.2°), then use M<sub>n1</sub> with the normal-shock table.</p>
+</div>
+
+<section class="lab" id="lab1">
+  <div class="lab-head"><span class="num">Interactive 1</span><span class="title">Flow over a wedge</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="wM">M₁ <output for="wM"></output></label><input type="range" id="wM" min="1.2" max="8" step="0.05" value="3" data-dec="2"></div>
+    <div class="ctl"><label for="wT">Wedge half-angle θ <output for="wT"></output></label><input type="range" id="wT" min="0" max="45" step="0.5" value="20" data-dec="1" data-unit="°"></div>
+    <div class="ctl inline"><span>Solution</span><div class="seg" id="wS" data-value="weak"><button data-value="weak" aria-pressed="true">weak</button><button data-value="strong" aria-pressed="false">strong</button></div></div>
+    <div class="presets"><span>Try</span><button data-preset='{"wM":3,"wT":20}'>M 3, 20°</button><button data-preset='{"wM":4,"wT":24}'>M 4, 24°</button><button data-preset='{"wM":2,"wT":25}'>detached</button><button data-preset='{"wM":1.5,"wT":0}'>Mach wave</button></div>
+    <div id="ro1" class="readout"></div>
+  </div>
+  <div class="views two-up">
+    <figure><div id="wD"></div><figcaption>The wedge and its shock (to scale), with a streamline turning by θ.</figcaption></figure>
+    <figure><div id="wC"></div><figcaption>θ–β curve for this M₁ with the operating point(s). The peak is θ<sub>max</sub>.</figcaption></figure>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="weak"><span class="sec">Section 11.4</span>Weak, strong and detached shocks</h2>
+  <ul>
+    <li>For each M₁ and θ &lt; θ<sub>max</sub> there are <b>two</b> solutions. The <b>weak</b> one (smaller β) is what normally happens in external flows; the flow behind it is usually still supersonic (except in a thin band just below θ<sub>max</sub>). The <b>strong</b> one (β near 90°) has subsonic flow behind it and occurs only when the downstream pressure is forced high.</li>
+    <li>As θ → 0 the weak shock becomes a Mach wave (β → μ) and the strong one a normal shock.</li>
+    <li>If θ &gt; θ<sub>max</sub>(M₁), no attached shock exists: the shock <b>detaches</b> and stands ahead of the body as a curved bow shock, normal on the stagnation streamline. θ<sub>max</sub> is about 23° at M = 2, 34° at M = 3 and approaches 45.6° as M → ∞.</li>
+    <li>For fixed θ, raising M₁ lowers β (the shock leans back) but increases M<sub>n1</sub> and so the pressure ratio.</li>
+  </ul>
+
+  <h2 id="cone"><span class="sec">Section 11.5</span>Wedges versus cones</h2>
+  <p>The flow behind a wedge shock is uniform. Around a cone the flow is axisymmetric: it can spread sideways around the body (the 3-D relieving effect), so for the same half-angle and Mach number the cone's shock is <b>weaker</b>, at a smaller β, the surface pressure is lower, and the flow between the shock and the surface continues to compress isentropically (Taylor–Maccoll flow, which you solve with a calculator, e.g. the <a href="../../calculators/cone.html">cone calculator</a>). A cone can also keep its shock attached to a larger half-angle than a wedge.</p>
+
+  <h2 id="reflect"><span class="sec">Section 11.6</span>Shock reflection from a wall</h2>
+  <p>A compression corner of angle θ on the lower wall of a channel creates a shock that travels to the straight upper wall. Behind it (region 2) the flow is tilted θ toward the upper wall, which is impossible next to the wall. A <b>reflected shock</b> forms and turns the flow back by θ, parallel to the wall again (region 3):</p>
+  <ol>
+    <li>Incident shock: M₁, θ → β₁, M₂, p₂/p₁, …</li>
+    <li>Reflected shock: M₂, θ → β₂ (chart), M₃, p₃/p₂, …</li>
+    <li>The reflected shock makes an angle Φ = β₂ − θ with the upper wall.</li>
+  </ol>
+  <p>Because M₂ &lt; M₁, the reflected shock needs a larger wave angle for the same turn, and it is stronger in pressure ratio. If θ &gt; θ<sub>max</sub>(M₂), a regular reflection is impossible and a <b class="term">Mach reflection</b> forms: the incident shock ends in a triple point, a nearly normal <b>Mach stem</b> stands at the wall, and a slip line trails behind. Raising θ₁ or lowering M₁ (which lowers M₂) pushes a regular reflection toward a Mach reflection.</p>
+</div>
+
+<section class="lab" id="lab2">
+  <div class="lab-head"><span class="num">Interactive 2</span><span class="title">Shock reflection in a channel</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="rM">M₁ <output for="rM"></output></label><input type="range" id="rM" min="1.5" max="6" step="0.05" value="4.5" data-dec="2"></div>
+    <div class="ctl"><label for="rT">Corner angle θ <output for="rT"></output></label><input type="range" id="rT" min="2" max="35" step="0.25" value="25" data-dec="2" data-unit="°"></div>
+    <div class="ctl"><label for="rp">p₁ <output for="rp"></output></label><input type="range" id="rp" min="1" max="101.3" step="0.1" value="7.2" data-dec="1" data-unit=" kPa"></div>
+    <div class="ctl"><label for="rTt">T₁ <output for="rTt"></output></label><input type="range" id="rTt" min="150" max="350" step="0.5" value="216.5" data-dec="1" data-unit=" K"></div>
+    <div id="ro2" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="rD"></div><figcaption>Incident and reflected shocks (to scale). Regions 1, 2, 3 are uniform.</figcaption></figure><div id="rTab"></div></div>
+</section>
+
+<div class="prose"><h2 id="key"><span class="sec">Section 11.7</span>Key equations and procedure</h2></div>
+<div class="keyeq">
+  <div><h4>Equations</h4>
+    $$M_{n1} = M_1\sin\beta,\quad M_2 = \frac{M_{n2}}{\sin(\beta - \theta)},\quad \mu = \sin^{-1}\frac1M$$
+    $$\tan\theta = 2\cot\beta\frac{M_1^2\sin^2\beta - 1}{M_1^2(\gamma + \cos2\beta) + 2}$$
+    <p>p₂/p₁, T₂/T₁, ρ₂/ρ₁, p₀₂/p₀₁: normal-shock table at M<sub>n1</sub>. T₀ is constant.</p></div>
+  <div><h4>Procedure</h4>
+    <p>1. Chart: β from M₁ and θ (weak branch). Check θ &lt; θ<sub>max</sub>.</p>
+    <p>2. M<sub>n1</sub> = M₁ sin β → shock table: M<sub>n2</sub> and the ratios.</p>
+    <p>3. M₂ = M<sub>n2</sub>/sin(β − θ).</p>
+    <p>4. Reflection: repeat from M₂ with the same θ; Φ = β₂ − θ; Mach reflection if θ &gt; θ<sub>max</sub>(M₂).</p></div>
+</div>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 11.8</span>Worked examples</h2></div>
+<div class="tabs">
+  <div class="tablist"><span class="tab-title">Worked examples</span><button>Ex 11.1 · Wedge</button><button>Ex 11.2 · Reflection</button><button>Ex 11.3 · Detachment</button></div>
+  <div class="panel">
+    <p>Air at M₁ = 3.0, p₁ = 1 atm, T₁ = 288 K flows over a 20° half-angle wedge. Find β, M₂, p₂, T₂ and p₀₂/p₀₁.</p>
+    <details><summary>Solution</summary><p>Chart: β = 37.8°. M<sub>n1</sub> = 3 sin 37.76° = 1.837. Shock table at M = 1.84: M<sub>n2</sub> = 0.6078, p₂/p₁ = 3.783, T₂/T₁ = 1.562, p₀₂/p₀₁ = 0.7948. M₂ = 0.608/sin(17.76°) = 1.99. p₂ = 3.78 atm, T₂ = 450 K (exact 449 K). (Exact: β = 37.76°, M₂ = 1.994, p₂/p₁ = 3.771.)</p></details>
+  </div>
+  <div class="panel">
+    <p>For Ex 11.1 the shock reflects from a straight wall parallel to the incoming flow. Find M₃, p₃ and Φ.</p>
+    <details><summary>Solution</summary><p>M₂ = 1.994 and θ = 20° &lt; θ<sub>max</sub>(1.994) ≈ 22.9°, so the reflection is regular. Chart: β₂ ≈ 53.6°. M<sub>n2</sub>′ = 1.994 sin 53.6° = 1.606; table (M = 1.60): M<sub>n3</sub> = 0.668, p₃/p₂ = 2.82. M₃ = 0.668/sin 33.6° = 1.21; p₃ = 3.77 × 2.82 ≈ 10.6 atm (exact 10.72); Φ = 53.6° − 20° = 33.6°. The reflected shock is much stronger, and it is close to the Mach-reflection limit.</p></details>
+  </div>
+  <div class="panel">
+    <p>A 25° wedge is placed in a stream at M = 2. What happens?</p>
+    <details><summary>Solution</summary><p>θ<sub>max</sub>(M = 2) = 22.97° &lt; 25°, so no attached oblique shock is possible. A detached, curved bow shock stands ahead of the wedge; near the stagnation streamline it is a normal shock with M₂ = 0.577.</p></details>
+  </div>
+</div>
+
+<div class="prose">
+  <h2 id="check"><span class="sec">Section 11.9</span>Check your understanding</h2>
+  <div class="selfcheck">
+    <div class="sc"><p>Which velocity component is unchanged across an oblique shock, and why?</p><details><summary>Answer</summary><p>The tangential component: there is no pressure gradient along the shock, so tangential momentum is conserved.</p></details></div>
+    <div class="sc"><p>For a fixed θ, how does β change as M₁ increases?</p><details><summary>Answer</summary><p>β decreases (the shock leans back), approaching a limit as M₁ → ∞, but M<sub>n1</sub> and p₂/p₁ increase.</p></details></div>
+    <div class="sc"><p>Why is a reflected shock stronger than the incident one?</p><details><summary>Answer</summary><p>It must make the same turn θ at a lower Mach number (M₂ &lt; M₁), which requires a larger wave angle relative to its upstream flow and a larger normal Mach number.</p></details></div>
+  </div>
+
+  <h2 id="practice"><span class="sec">Section 11.10</span>Practice problem generator</h2>
+</div>
+<div id="gen"></div>
+</main>
+<script src="../../assets/js/gasdyn.js"></script>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/aae334/engine.js"></script>
+<script src="../../assets/js/aae334/gen-exam2.js"></script>
+<script src="../../assets/js/aae334/gen-lessons.js"></script>
+<script src="../../assets/js/aae334/gen-final.js"></script>
+<script src="../../assets/js/aae334/lessons.js"></script>
+<script>
+(function () {
+  const D = Math.PI / 180, g = 1.4, fmt = UI.fmt;
+  UI.wire("#lab1", () => {
+    const M = UI.val("wM"), th = UI.val("wT") * D, strong = UI.seg("wS") === "strong", bm = GD.betaMax(M, g), mu = Math.asin(1 / M);
+    const o = th === 0 ? null : GD.obliqueShock(M, th, g, strong);
+    const W = 420, H = 260, x0 = 150, y0 = 200, L = 240;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="diagram" style="width:100%;max-width:460px"><path d="M${x0} ${y0} L${x0 + L} ${y0 - L * Math.tan(th)} L${x0 + L} ${y0} Z" fill="var(--surface-2)" stroke="var(--text)"/><line x1="10" x2="${x0}" y1="${y0}" y2="${y0}" stroke="var(--text)"/>`;
+    if (th === 0) svg += `<line x1="${x0}" y1="${y0}" x2="${x0 + 200 * Math.cos(mu)}" y2="${y0 - 200 * Math.sin(mu)}" stroke="var(--accent)" stroke-dasharray="5 4"/><text x="${x0 + 10}" y="30" font-size="12" fill="var(--accent)">Mach wave, μ = ${fmt(mu / D, 3)}°</text>`;
+    else if (o) { const b = o.beta; svg += `<line x1="${x0}" y1="${y0}" x2="${x0 + 230 * Math.cos(b)}" y2="${y0 - 230 * Math.sin(b)}" stroke="var(--hot)" stroke-width="3"/>`;
+      const ys = 120, xs = x0 + (y0 - ys) / Math.tan(b); svg += `<path d="M10 ${ys} L${xs} ${ys} L${xs + 140} ${ys - 140 * Math.tan(th)}" fill="none" stroke="var(--accent)" stroke-width="1.8"/><text x="20" y="${ys - 6}" font-size="12" fill="var(--accent)">M₁ = ${fmt(M, 3)}</text><text x="${xs + 60}" y="${ys - 60 * Math.tan(th) - 10}" font-size="12" fill="var(--accent)">M₂ = ${fmt(o.M2, 3)}</text><text x="${x0 + 30}" y="${y0 - 6}" font-size="11" fill="var(--muted)">θ</text>`; }
+    else svg += `<path d="M${x0 - 30} 20 Q ${x0 - 60} ${y0 - 30} ${x0 - 25} ${y0 + 40}" fill="none" stroke="var(--hot)" stroke-width="3"/><text x="20" y="30" font-size="12" fill="var(--hot)">detached bow shock</text>`;
+    document.getElementById("wD").innerHTML = svg + "</svg>";
+    const bs = UI.linspace(mu, Math.PI / 2, 200), pts = [];
+    if (o) pts.push({ x: th / D, y: o.beta / D, c: 1, label: strong ? "strong" : "weak" });
+    UI.plot("#wC", { xlabel: "θ (deg)", ylabel: "β (deg)", h: 280, ylim: [0, 90], series: [{ x: bs.map(b => GD.theta_from_beta(M, b, g) / D), y: bs.map(b => b / D), c: 4, width: 2.3 }], vlines: [{ x: bm.theta / D, label: "θ_max", c: 6 }, { x: th / D, c: 3 }], points: pts });
+    const rows = [["μ = sin⁻¹(1/M₁)", fmt(mu / D, 4) + "°"], ["θ_max", fmt(bm.theta / D, 4) + "°"]];
+    if (o) rows.push(["β", fmt(o.beta / D, 4) + "°"], ["M_n1 = M₁ sin β", fmt(o.Mn1, 4)], ["M₂", fmt(o.M2, 4) + (o.M2 < 1 ? " (subsonic)" : "")], ["p₂/p₁", fmt(o.p2_p1, 4)], ["T₂/T₁", fmt(o.T2_T1, 4)], ["p₀₂/p₀₁", fmt(o.p02_p01, 4)]);
+    else if (th > 0) rows.push(["result", "θ > θ_max: detached"]);
+    UI.readout("#ro1", rows);
+    UI.live("#lab1", o ? `β = ${fmt(o.beta / D, 4)}°` : th ? "detached" : "Mach wave");
+  });
+  UI.wire("#lab2", () => {
+    const M = UI.val("rM"), th = UI.val("rT") * D, p1 = UI.val("rp"), T1 = UI.val("rTt");
+    const a = GD.obliqueShock(M, th, g), b = a && GD.obliqueShock(a.M2, th, g);
+    const W = 640, H = 220, yb = 190, yt = 30, xc = 120, h = yb - yt;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="diagram" style="width:100%"><line x1="10" x2="${W - 10}" y1="${yt}" y2="${yt}" stroke="var(--text)" stroke-width="3"/><path d="M10 ${yb} L${xc} ${yb} L${W - 10} ${yb - (W - 10 - xc) * Math.tan(th)}" fill="none" stroke="var(--text)" stroke-width="3"/>`;
+    if (a) {
+      const xi = xc + h / Math.tan(a.beta);
+      svg += `<line x1="${xc}" y1="${yb}" x2="${xi}" y2="${yt}" stroke="var(--hot)" stroke-width="2.5"/><text x="40" y="${yb - 60}" font-size="13" fill="var(--accent)">1</text><text x="${(xc + xi) / 2 + 30}" y="${yb - 30}" font-size="13" fill="var(--accent)">2</text>`;
+      if (b) { const Phi = b.beta - th, L = 400; svg += `<line x1="${xi}" y1="${yt}" x2="${xi + L * Math.cos(Phi)}" y2="${yt + L * Math.sin(Phi)}" stroke="var(--hot)" stroke-width="2.5"/><text x="${xi + 80}" y="${yt + 20}" font-size="13" fill="var(--accent)">3</text><text x="${xi + 20}" y="${yt + 14}" font-size="11" fill="var(--muted)">Φ</text>`; }
+      else svg += `<line x1="${xi - 25}" y1="${yt}" x2="${xi - 25}" y2="${yt + 45}" stroke="var(--hot)" stroke-width="3"/><text x="${xi}" y="${yt + 60}" font-size="12" fill="var(--hot)">Mach stem (Mach reflection)</text>`;
+    } else svg += `<text x="200" y="100" font-size="13" fill="var(--hot)">θ > θ_max(M₁): detached shock at the corner</text>`;
+    document.getElementById("rD").innerHTML = svg + "</svg>";
+    if (!a) { UI.readout("#ro2", [["θ_max(M₁)", fmt(GD.betaMax(M, g).theta / D, 4) + "°"]]); document.getElementById("rTab").innerHTML = ""; UI.live("#lab2", "detached"); return; }
+    const T0 = T1 * GD.isen.T0_T(M, g), p01 = p1 * GD.isen.p0_p(M, g);
+    const rows = [["1", fmt(M, 4), "—", fmt(p1, 4), fmt(T1, 4), fmt(p01, 4)], ["2", fmt(a.M2, 4), fmt(a.beta / D, 4) + "°", fmt(p1 * a.p2_p1, 4), fmt(T1 * a.T2_T1, 4), fmt(p01 * a.p02_p01, 4)]];
+    if (b) rows.push(["3", fmt(b.M2, 4), fmt(b.beta / D, 4) + "° (Φ = " + fmt((b.beta - th) / D, 4) + "°)", fmt(p1 * a.p2_p1 * b.p2_p1, 4), fmt(T1 * a.T2_T1 * b.T2_T1, 4), fmt(p01 * a.p02_p01 * b.p02_p01, 4)]);
+    UI.table("#rTab", ["region", "M", "shock angle", "p (kPa)", "T (K)", "p₀ (kPa)"], rows);
+    UI.readout("#ro2", [["θ_max(M₂)", fmt(GD.betaMax(a.M2, g).theta / D, 4) + "°"], ["reflection", b ? "regular" : "Mach reflection (θ > θ_max(M₂))"], ["T₀ everywhere", fmt(T0, 4) + " K"]]);
+    UI.live("#lab2", b ? "regular reflection" : "Mach reflection");
+  });
+  AQL.practice("#gen", ["F-oblique-c", "F-trend", "p2f-oblique"]);
+})();
+</script>
+</body>
+</html>

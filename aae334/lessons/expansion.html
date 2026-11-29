@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expansion Fans and Shock-Expansion Theory · AAE 334 · Learn Hypersonics</title>
+<link rel="stylesheet" href="../../assets/css/style.css">
+</head>
+<body data-root="../../" data-section="aae334" data-gamma="off" data-l334="expansion">
+<main>
+<div class="prose">
+  <div class="eyebrow">AAE 334 · Lesson 12 · HW 11 · Final</div>
+  <h1>Expansion Fans and Shock-Expansion Theory</h1>
+  <p class="lead">A supersonic stream turned into itself makes a shock; turned away from itself it makes a Prandtl–Meyer expansion fan, a smooth and isentropic spread of Mach waves. Combining the two lets you compute the exact inviscid pressure on any airfoil made of straight segments: this is shock-expansion theory, the subject of Part II problem 2 on last year's final.</p>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#fan">The expansion fan</a></li>
+    <li><a href="#pm">The Prandtl–Meyer function</a></li>
+    <li><a href="#turns">Turning a stream: shocks and expansions in sequence</a></li>
+    <li><a href="#se">Shock-expansion theory for airfoils</a></li>
+    <li><a href="#forces">From face pressures to c<sub>l</sub> and c<sub>d</sub></a></li>
+    <li><a href="#key">Key equations and procedure</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+    <li><a href="#check">Check your understanding</a></li>
+    <li><a href="#practice">Practice problem generator</a></li>
+  </ol></nav>
+
+  <h2 id="fan"><span class="sec">Section 12.1</span>The expansion fan</h2>
+  <p>At a convex corner the wall turns away from a supersonic stream. The flow follows it through a centered <b class="term">expansion fan</b>: a continuous family of Mach waves radiating from the corner, from the forward Mach line at μ₁ = sin⁻¹(1/M₁) to the rearward one at μ₂ (measured from the turned flow). Each wave is infinitesimally weak and isentropic, so the whole fan is <b>isentropic</b>: p₀, T₀ and s are unchanged, while the Mach number and velocity increase and p, T and ρ decrease. The fan cannot coalesce into an "expansion shock"; that would decrease entropy.</p>
+
+  <h2 id="pm"><span class="sec">Section 12.2</span>The Prandtl–Meyer function</h2>
+  <div class="deriv"><b>Derivation</b>
+  <p>Across one Mach wave the tangential velocity is unchanged and the flow turns by dθ. Geometry of the velocity triangle gives \(dV/V = dθ/\sqrt{M^2 - 1}\), i.e. \(d\theta = \sqrt{M^2 - 1}\,dV/V\). Writing dV/V in terms of dM with V = Ma and the adiabatic relation for a,</p>
+  $$\frac{dV}{V} = \frac{1}{1 + \frac{\gamma-1}{2}M^2}\frac{dM}{M},\qquad \nu(M) = \int_1^M\frac{\sqrt{M^2 - 1}}{1 + \frac{\gamma-1}{2}M^2}\frac{dM}{M}.$$
+  </div>
+  $$\boxed{\;\nu(M) = \sqrt{\frac{\gamma+1}{\gamma-1}}\tan^{-1}\sqrt{\frac{\gamma-1}{\gamma+1}(M^2 - 1)} - \tan^{-1}\sqrt{M^2 - 1},\qquad \nu(M_2) = \nu(M_1) + \theta\;}$$
+  <p>ν is the angle a sonic stream would have to turn to reach M. ν(1) = 0, ν(2) = 26.38°, ν(3) = 49.76°, and ν<sub>max</sub> = 130.45° as M → ∞. Procedure: read ν₁ from the <a href="../tables.html#pm">Prandtl–Meyer table</a>, add the turn angle, read M₂ (closest entry), then p₂ = p₀₁/(p₀/p)<sub>M₂</sub> because p₀ is unchanged.</p>
+</div>
+
+<section class="lab" id="lab1">
+  <div class="lab-head"><span class="num">Interactive 1</span><span class="title">Expansion corner</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="eM">M₁ <output for="eM"></output></label><input type="range" id="eM" min="1" max="5" step="0.01" value="2" data-dec="2"></div>
+    <div class="ctl"><label for="eT">Turn angle θ <output for="eT"></output></label><input type="range" id="eT" min="0" max="40" step="0.5" value="15" data-dec="1" data-unit="°"></div>
+    <div id="ro1" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="eD"></div><figcaption>The fan between the forward Mach line (at μ₁ to the incoming flow) and the rearward one (at μ₂ to the turned flow), with a streamline.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="turns"><span class="sec">Section 12.3</span>Turning a stream: shocks and expansions in sequence</h2>
+  <p>A stream turned by a compression corner and then back by an expansion corner (or the reverse) does <b>not</b> return to its original state. The shock loses stagnation pressure while the fan conserves it, so the final Mach number and p₀ are lower than at the start. Each turn uses the Mach number of the region just upstream of it. If the shock and the fan are close enough, they intersect downstream and weaken each other.</p>
+
+  <h2 id="se"><span class="sec">Section 12.4</span>Shock-expansion theory for airfoils</h2>
+  <p>For an airfoil made of flat faces in supersonic flow:</p>
+  <ol>
+    <li><b>Sketch</b> the airfoil at its angle of attack and find the deflection at each corner, relative to the flow arriving at that corner.</li>
+    <li>At the leading edge, a face inclined <i>into</i> the stream by a positive angle produces an <b>oblique shock</b> (θ–β–M chart, M<sub>n1</sub>, shock table). A face inclined away produces an <b>expansion</b> (Prandtl–Meyer).</li>
+    <li>At each later corner the surface turns away from the flow (on convex airfoils): an expansion from the local Mach number.</li>
+    <li>Each face has uniform pressure. Convert to C<sub>p</sub> = 2(p/p∞ − 1)/(γM∞²).</li>
+  </ol>
+  <p>Examples: a <b>flat plate</b> at α has an expansion by α on the upper surface and a shock by α on the lower. A <b>diamond</b> of half-angle ε has, on the upper front face, a turn of ε − α (a shock if ε &gt; α, an expansion if ε &lt; α), a shock of ε + α on the lower front face, and expansions of 2ε at both mid-chord corners. A <b>triangle with a flat bottom</b> (apex at x = k, height t) has a turn of ε₁ − α on surface 1, an expansion of ε₁ + ε₂ at the apex, and a shock of α on the flat lower surface. At the trailing edge, shocks or fans bring the upper and lower streams to a common pressure and direction; they do not affect the airfoil.</p>
+  <p>Unlike linear theory, shock-expansion theory captures the nonlinearity of strong waves, so it is accurate (for inviscid flow) as long as the shocks stay attached. Linear theory is its small-angle limit.</p>
+
+  <h2 id="forces"><span class="sec">Section 12.5</span>From face pressures to c<sub>l</sub> and c<sub>d</sub></h2>
+  <p>The pressure on each face acts normal to it. Sum the forces in axes aligned with the chord (or the flat face): the normal-force coefficient c<sub>n</sub> (perpendicular to the chord) and the axial coefficient c<sub>a</sub> (along it). With projections: a face of length ℓ inclined at ε to the chord contributes C<sub>p</sub>ℓcos ε = C<sub>p</sub>Δx to the normal force and C<sub>p</sub>ℓsin ε = C<sub>p</sub>Δy to the axial force. Then rotate by α:</p>
+  $$c_l = c_n\cos\alpha - c_a\sin\alpha,\qquad c_d = c_n\sin\alpha + c_a\cos\alpha .$$
+  <p>For the flat-bottom triangle: \(c_n = C_{p3} - [C_{p1}(k/c) + C_{p2}(1 - k/c)]\) and \(c_a = (t/c)(C_{p1} - C_{p2})\).</p>
+</div>
+
+<section class="lab" id="lab2">
+  <div class="lab-head"><span class="num">Interactive 2</span><span class="title">Shock-expansion airfoil explorer</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl inline"><span>Shape</span><div class="seg" id="sS" data-value="tri"><button data-value="plate" aria-pressed="false">flat plate</button><button data-value="dia" aria-pressed="false">diamond</button><button data-value="tri" aria-pressed="true">flat-bottom triangle</button></div></div>
+    <div class="ctl"><label for="sM">M∞ <output for="sM"></output></label><input type="range" id="sM" min="1.3" max="5" step="0.05" value="2.2" data-dec="2"></div>
+    <div class="ctl"><label for="sA">α <output for="sA"></output></label><input type="range" id="sA" min="-8" max="12" step="0.25" value="4" data-dec="2" data-unit="°"></div>
+    <div class="ctl"><label for="sT">t/c <output for="sT"></output></label><input type="range" id="sT" min="0.02" max="0.12" step="0.005" value="0.07" data-dec="3"></div>
+    <div class="ctl"><label for="sK">apex k/c (triangle) <output for="sK"></output></label><input type="range" id="sK" min="0.15" max="0.85" step="0.01" value="0.35" data-dec="2"></div>
+    <div id="ro2" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="sD"></div><figcaption>Faces colored by C<sub>p</sub> (red compression, blue suction), drawn at the angle of attack. The table lists the wave (shock or expansion) at the front corner of each face. Note how c<sub>l</sub> differs from linear theory for a thick, asymmetric section: a nonlinear thickness effect that linear theory cannot capture.</figcaption></figure><div id="sTab"></div></div>
+</section>
+
+<div class="prose"><h2 id="key"><span class="sec">Section 12.6</span>Key equations and procedure</h2></div>
+<div class="keyeq">
+  <div><h4>Equations</h4>
+    $$\nu_2 = \nu_1 + \theta,\qquad \frac{p_2}{p_1} = \frac{(p_0/p)_{M_1}}{(p_0/p)_{M_2}}\ \ (\text{fan})$$
+    $$C_p = \frac{2}{\gamma M_\infty^2}\left(\frac{p}{p_\infty} - 1\right),\quad c_l = c_n\cos\alpha - c_a\sin\alpha,\quad c_d = c_n\sin\alpha + c_a\cos\alpha$$</div>
+  <div><h4>Procedure</h4>
+    <p>1. Sketch; mark each corner: turn into the flow → shock, away → expansion.</p>
+    <p>2. Front faces from M∞; later faces from the Mach number of the face before.</p>
+    <p>3. C<sub>p</sub> for each face with M∞.</p>
+    <p>4. c<sub>n</sub>, c<sub>a</sub> from projected lengths; rotate by α.</p></div>
+</div>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 12.7</span>Worked examples</h2></div>
+<div class="tabs">
+  <div class="tablist"><span class="tab-title">Worked examples</span><button>Ex 12.1 · Expansion corner</button><button>Ex 12.2 · Flat plate</button><button>Ex 12.3 · Triangle airfoil</button><button>Ex 12.4 · Diamond</button></div>
+  <div class="panel"><p>Air at M₁ = 2.0, p₁ = 1 atm expands around a 15° corner. Find M₂ and p₂.</p>
+    <details><summary>Solution</summary><p>ν₁ = 26.38°; ν₂ = 41.38° → M₂ = 2.60 (table). p₂ = p₁(p₀/p)<sub>2.0</sub>/(p₀/p)<sub>2.6</sub> = 7.824/19.95 = 0.392 atm (exact 0.393).</p></details></div>
+  <div class="panel"><p>A flat plate is at α = 5° in a stream at M∞ = 3. Find c<sub>l</sub> by shock-expansion theory and compare with linear theory.</p>
+    <details><summary>Solution</summary><p>Upper: ν(3) = 49.76° + 5° = 54.76° → M<sub>u</sub> = 3.27, p<sub>u</sub>/p∞ = 0.668. Lower: θ = 5°, β = 23.1°, M<sub>n1</sub> = 1.18, p<sub>l</sub>/p∞ = 1.454. C<sub>p</sub> = 2(p/p∞ − 1)/(1.4·9): −0.0527 and +0.0720. c<sub>l</sub> = (0.0720 + 0.0527)cos 5° = 0.1243. Linear: 4α/√8 = 0.1234 (0.8% low).</p></details></div>
+  <div class="panel"><p>A flat-bottom triangular airfoil has its apex at k/c = 0.35 with t/c = 0.07, at α = 4° (from the flat bottom) in a stream at M∞ = 2.2. Find C<sub>p</sub> on the three surfaces and c<sub>l</sub>.</p>
+    <details><summary>Solution</summary>
+    <p>ε₁ = tan⁻¹(0.07/0.35) = 11.31°, ε₂ = tan⁻¹(0.07/0.65) = 6.15°.</p>
+    <p>Surface 1: turn 11.31° − 4° = 7.31° into the flow → shock, β = 33.2°, M<sub>n1</sub> = 1.20: p₁/p∞ = 1.524, M₁ = 1.925.</p>
+    <p>Surface 2: expansion by 17.46° from M = 1.925: ν = 24.28° + 17.46° = 41.74° → M₂ = 2.61, p₂/p∞ = 1.524(p₀/p)<sub>1.925</sub>/(p₀/p)<sub>2.61</sub> = 0.520.</p>
+    <p>Surface 3: shock θ = 4°, β = 30.2°: p₃/p∞ = 1.265.</p>
+    <p>C<sub>p</sub> = 2(p/p∞ − 1)/(1.4·4.84): C<sub>p1</sub> = 0.155, C<sub>p2</sub> = −0.142, C<sub>p3</sub> = 0.078.</p>
+    <p>c<sub>n</sub> = 0.078 − [0.155(0.35) + (−0.142)(0.65)] = 0.116; c<sub>a</sub> = 0.07(0.155 + 0.142) = 0.0208. c<sub>l</sub> = 0.116 cos 4° − 0.0208 sin 4° = 0.115 (c<sub>d</sub> = 0.029).</p></details></div>
+  <div class="panel"><p>A diamond airfoil with t/c = 0.06 is at α = 3° at M∞ = 2.5. Which corners make shocks and which expansions? Find c<sub>l</sub> and c<sub>d</sub>.</p>
+    <details><summary>Solution</summary><p>ε = 3.43°. Upper front: ε − α = 0.43° → weak shock (C<sub>p</sub> = 0.0067). Lower front: 6.43° shock (C<sub>p</sub> = 0.116). Both rear faces: expansion by 6.87° (C<sub>p</sub> = −0.083 upper, −0.006 lower). c<sub>l</sub> = 0.0923, c<sub>d</sub> = 0.0112; linear theory gives 0.0914 and 0.0111.</p></details></div>
+</div>
+
+<div class="prose">
+  <h2 id="check"><span class="sec">Section 12.8</span>Check your understanding</h2>
+  <div class="selfcheck">
+    <div class="sc"><p>Why is p₀ the same on both sides of an expansion fan but not of a shock?</p><details><summary>Answer</summary><p>The fan is a sequence of infinitesimal isentropic waves; a shock is a finite, irreversible jump with Δs &gt; 0.</p></details></div>
+    <div class="sc"><p>On a diamond airfoil at α larger than its half-angle, what happens on the upper front face?</p><details><summary>Answer</summary><p>The face turns away from the stream (ε − α &lt; 0), so an expansion fan forms at the leading edge instead of a shock.</p></details></div>
+    <div class="sc"><p>When computing the second face, which Mach number do you use?</p><details><summary>Answer</summary><p>The Mach number of the first face (the region just upstream of that corner), not M∞. But C<sub>p</sub> always uses M∞.</p></details></div>
+  </div>
+  <h2 id="practice"><span class="sec">Section 12.9</span>Practice problem generator</h2>
+</div>
+<div id="gen"></div>
+</main>
+<script src="../../assets/js/gasdyn.js"></script>
+<script src="../../assets/js/ui.js"></script>
+<script src="../../assets/js/aae334/engine.js"></script>
+<script src="../../assets/js/aae334/gen-exam2.js"></script>
+<script src="../../assets/js/aae334/gen-lessons.js"></script>
+<script src="../../assets/js/aae334/gen-final.js"></script>
+<script src="../../assets/js/aae334/lessons.js"></script>
+<script>
+(function () {
+  const D = Math.PI / 180, g = 1.4, fmt = UI.fmt, cpOf = (p, M) => 2 / (g * M * M) * (p - 1);
+  UI.wire("#lab1", () => {
+    const M = Math.max(1.0001, UI.val("eM")), th = UI.val("eT") * D, t = GD.turn(M, -th, g);
+    const W = 520, H = 260, cx = 220, cy = 150;
+    if (!t) { UI.readout("#ro1", [["result", "turn exceeds ν_max − ν₁"]]); return; }
+    const mu1 = Math.asin(1 / M), mu2 = Math.asin(1 / t.M), R = 200;
+    let rays = "";
+    for (let k = 0; k <= 8; k++) { const a = (mu1 + k / 8 * (mu2 - th - mu1)); rays += `<line x1="${cx}" y1="${cy}" x2="${cx + R * Math.cos(a)}" y2="${cy - R * Math.sin(a)}" stroke="var(--accent)" stroke-width="${k === 0 || k === 8 ? 2 : 0.8}" opacity="${k === 0 || k === 8 ? 1 : 0.6}"/>`; }
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="diagram" style="width:100%;max-width:560px"><path d="M10 ${cy} L${cx} ${cy} L${cx + 280 * Math.cos(th)} ${cy + 280 * Math.sin(th)} L${cx + 280 * Math.cos(th)} ${H} L10 ${H} Z" fill="var(--surface-2)" stroke="var(--text)"/>${rays}
+      <path d="M10 ${cy - 40} L${cx + 40 / Math.tan(mu1)} ${cy - 40} Q ${cx + 70 / Math.tan(mu1)} ${cy - 40} ${cx + 300} ${cy - 40 + (300 - 40 / Math.tan(mu1)) * Math.tan(th)}" fill="none" stroke="var(--hot)" stroke-width="1.6"/>
+      <text x="20" y="${cy - 48}" font-size="12" fill="var(--hot)">M₁ = ${fmt(M, 3)}</text><text x="${cx + 190}" y="${cy + 70}" font-size="12" fill="var(--hot)">M₂ = ${fmt(t.M, 3)}</text></svg>`;
+    document.getElementById("eD").innerHTML = svg;
+    UI.readout("#ro1", [["ν(M₁)", fmt(GD.nu(M, g) / D, 4) + "°"], ["ν(M₂) = ν₁ + θ", fmt(GD.nu(M, g) / D + th / D, 4) + "°"], ["M₂", fmt(t.M, 4)], ["p₂/p₁", fmt(t.p_ratio, 4)], ["T₂/T₁", fmt(GD.isen.T0_T(M, g) / GD.isen.T0_T(t.M, g), 4)], ["μ₁, μ₂", `${fmt(mu1 / D, 3)}°, ${fmt(mu2 / D, 3)}°`], ["p₀₂/p₀₁", "1 (isentropic)"]]);
+    UI.live("#lab1", `M₂ = ${fmt(t.M, 4)}`);
+  });
+  UI.wire("#lab2", () => {
+    const shape = UI.seg("sS"), M = UI.val("sM"), al = UI.val("sA") * D, tc = UI.val("sT"), k = UI.val("sK");
+    let faces = [], ok = true, cl, cd;
+    const b = Math.sqrt(M * M - 1);
+    if (shape === "plate") {
+      const u = GD.turn(M, -al, g), l = GD.turn(M, al, g); if (!u || !l) ok = false;
+      else { faces = [{ n: "upper", x: [0, 1], y: [0, 0], p: u.p_ratio, w: u.type, M: u.M }, { n: "lower", x: [0, 1], y: [0, 0], p: l.p_ratio, w: l.type, M: l.M, low: 1 }];
+        const cn = cpOf(l.p_ratio, M) - cpOf(u.p_ratio, M); cl = cn * Math.cos(al); cd = cn * Math.sin(al); }
+    } else if (shape === "dia") {
+      const r = GD.diamondAirfoil(M, al, tc, g); if (!r) ok = false;
+      else { const h = tc / 2; faces = [{ n: "upper front", x: [0, 0.5], y: [0, h] }, { n: "upper rear", x: [0.5, 1], y: [h, 0] }, { n: "lower front", x: [0, 0.5], y: [0, -h], low: 1 }, { n: "lower rear", x: [0.5, 1], y: [-h, 0], low: 1 }].map((f, i) => Object.assign(f, { p: r.faces[i].p, w: r.faces[i].type, M: r.faces[i].M })); cl = r.CL; cd = r.CD; }
+    } else {
+      const e1 = Math.atan(tc / k), e2 = Math.atan(tc / (1 - k)), s1 = GD.turn(M, e1 - al, g), s2 = s1 && GD.turn(s1.M, -(e1 + e2), g), s3 = GD.turn(M, al, g);
+      if (!s1 || !s2 || !s3) ok = false;
+      else { faces = [{ n: "surface 1", x: [0, k], y: [0, tc], p: s1.p_ratio, w: s1.type, M: s1.M }, { n: "surface 2", x: [k, 1], y: [tc, 0], p: s1.p_ratio * s2.p_ratio, w: s2.type, M: s2.M }, { n: "surface 3", x: [0, 1], y: [0, 0], p: s3.p_ratio, w: s3.type, M: s3.M, low: 1 }];
+        const c1 = cpOf(faces[0].p, M), c2 = cpOf(faces[1].p, M), c3 = cpOf(faces[2].p, M), cn = c3 - (c1 * k + c2 * (1 - k)), ca = tc * (c1 - c2); cl = cn * Math.cos(al) - ca * Math.sin(al); cd = cn * Math.sin(al) + ca * Math.cos(al); }
+    }
+    if (!ok) { document.getElementById("sD").innerHTML = `<p class="note warn">A shock detaches (θ > θ_max) or an expansion exceeds ν_max: shock-expansion theory does not apply.</p>`; UI.readout("#ro2", []); document.getElementById("sTab").innerHTML = ""; return; }
+    const W = 640, H = 220, s = 480, x0 = 80, y0 = 120, rot = (x, y) => [x0 + s * (x * Math.cos(al) + y * Math.sin(al)), y0 - s * (-x * Math.sin(al) + y * Math.cos(al))];
+    const col = cp => cp > 0 ? `rgba(220,60,60,${Math.min(1, 0.25 + cp * 4)})` : `rgba(60,110,230,${Math.min(1, 0.25 - cp * 4)})`;
+    let svg = `<svg viewBox="0 0 ${W} ${H}" class="diagram" style="width:100%"><line x1="10" x2="60" y1="${y0}" y2="${y0}" stroke="var(--muted)"/><text x="10" y="${y0 - 6}" font-size="12" fill="var(--muted)">M∞ = ${fmt(M, 3)} →</text>`;
+    faces.forEach(f => { const a = rot(f.x[0], f.y[0]), z = rot(f.x[1], f.y[1]), cp = cpOf(f.p, M); svg += `<line x1="${a[0]}" y1="${a[1]}" x2="${z[0]}" y2="${z[1]}" stroke="${col(cp)}" stroke-width="6" stroke-linecap="round"/><text x="${(a[0] + z[0]) / 2}" y="${(a[1] + z[1]) / 2 + (f.low ? 22 : -10)}" font-size="11" text-anchor="middle" fill="var(--text)">C_p ${fmt(cp, 3)}</text>`; });
+    svg += "</svg>";
+    document.getElementById("sD").innerHTML = svg;
+    UI.table("#sTab", ["face", "wave at its leading corner", "M", "p/p∞", "C_p"], faces.map(f => [f.n, f.w, fmt(f.M, 4), fmt(f.p, 4), fmt(cpOf(f.p, M), 4)]));
+    const cdl = shape === "plate" ? 4 * al * al / b : shape === "dia" ? 4 / b * (al * al + tc * tc) : NaN;
+    UI.readout("#ro2", [["c_l (shock-expansion)", fmt(cl, 4)], ["c_d (shock-expansion)", fmt(cd, 4)], ["c_l (linear, 4α/β)", fmt(4 * al / b, 4)], ["c_d (linear)", isFinite(cdl) ? fmt(cdl, 4) : "see Lesson 13"]]);
+    UI.live("#lab2", `c_l = ${fmt(cl, 4)}`);
+  });
+  AQL.practice("#gen", ["F-expansion-c", "F-trend", "p2f-pm", "p2f-shockexp"]);
+})();
+</script>
+</body>
+</html>

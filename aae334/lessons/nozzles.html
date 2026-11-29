@@ -3,22 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Quasi-1D Flow and Nozzles · AAE 334 · Learn Hypersonics</title>
+<title>Quasi-1D Flow, Nozzles and Rockets · AAE 334 · Learn Hypersonics</title>
 <link rel="stylesheet" href="../../assets/css/style.css">
 </head>
 <body data-root="../../" data-section="aae334" data-gamma="off" data-l334="nozzles">
 <main>
 <div class="prose">
-  <div class="eyebrow">AAE 334 · Lesson 10 · Lectures 23–24 · for the final</div>
-  <h1>Quasi-1D Flow and Nozzles</h1>
+  <div class="eyebrow">AAE 334 · Lesson 10 · Lectures 23–24 · HW 10 · Final</div>
+  <h1>Quasi-1D Flow, Nozzles and Rockets</h1>
   <p class="lead">What happens to a compressible flow when the duct area changes? In subsonic flow a contraction speeds the gas up, as you would expect; in supersonic flow it slows it down. This one fact explains why rockets and supersonic wind tunnels use converging–diverging nozzles, why there is a throat where M = 1, and why a nozzle "chokes".</p>
-  <div class="note warn"><b>Exam scope</b>For Fall 2026 Exam 2, nozzle questions are limited to isentropic relations and flow through a shock: the area–Mach number relation and classification of nozzle flow types are <b>not</b> on Exam 2. They are covered here for the final.</div>
+  <div class="note"><b>Exam scope</b>All of this lesson (area–Mach relation, back-pressure regimes, mass flow, rockets) is final-exam material (HW 10). On Exam 2 it was limited to isentropic relations and flow through a shock.</div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="#quasi">Quasi-one-dimensional flow</a></li>
     <li><a href="#av">The area–velocity relation</a></li>
     <li><a href="#astar">The area–Mach number relation</a></li>
     <li><a href="#back">Back pressure and nozzle flow regimes</a></li>
     <li><a href="#choke">Choking and mass flow</a></li>
+    <li><a href="#rocket">Rocket nozzles: thrust and specific impulse</a></li>
     <li><a href="#key">Key equations</a></li>
     <li><a href="#examples">Worked examples</a></li>
     <li><a href="#check">Check your understanding</a></li>
@@ -111,7 +112,35 @@
   </div>
 </section>
 
-<div class="prose"><h2 id="key"><span class="sec">Section 10.6</span>Key equations</h2></div>
+<div class="prose">
+  <h2 id="rocket"><span class="sec">Section 10.6</span>Rocket nozzles: thrust and specific impulse</h2>
+  <p>A rocket nozzle is a converging–diverging nozzle fed by a combustion chamber (p₀, T₀). Apply momentum conservation to a control volume around the engine: the exhaust leaves at V<sub>e</sub> with mass flow ṁ, and the pressure on the exit plane differs from the ambient pressure p<sub>a</sub>. The thrust is</p>
+  $$T = \dot mV_e + (p_e - p_a)A_e,\qquad I_{sp} = \frac{T}{\dot m g_0}\ \ (g_0 = 9.80665\ \mathrm{m/s^2}).$$
+  <p>The specific impulse (in seconds) measures propellant efficiency: typical values are 250–450 s. The procedure for a design problem:</p>
+  <ol>
+    <li>Perfectly expanded at the design altitude: p<sub>e</sub> = p<sub>a</sub>. Find M<sub>e</sub> from \(p_0/p_e = (1 + \tfrac{\gamma-1}2M_e^2)^{\gamma/(\gamma-1)}\) using the exhaust's γ (often 1.2–1.25), <b>not</b> the air tables.</li>
+    <li>\(T_e = T_0/(1 + \tfrac{\gamma-1}2M_e^2)\), \(V_e = M_e\sqrt{\gamma RT_e}\).</li>
+    <li>Choked throat: \(\dot m = p_0A_t\sqrt{\gamma/(RT_0)}\,(2/(\gamma+1))^{(\gamma+1)/(2(\gamma-1))}\).</li>
+    <li>\(A_e = A_t(A/A^*)_{M_e,\gamma}\); at the design point the pressure term vanishes and T = ṁV<sub>e</sub>.</li>
+  </ol>
+  <p>Below the design altitude the nozzle is overexpanded (p<sub>e</sub> &lt; p<sub>a</sub>) and the pressure term subtracts thrust; above it, underexpanded, the term adds thrust. A fixed nozzle is therefore optimal at only one altitude, but its thrust still increases monotonically as p<sub>a</sub> falls.</p>
+</div>
+
+<section class="lab" id="lab4">
+  <div class="lab-head"><span class="num">Interactive 4</span><span class="title">Rocket thrust versus altitude</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="rz">Design altitude <output for="rz"></output></label><input type="range" id="rz" min="0" max="40" step="0.5" value="24" data-dec="1" data-unit=" km"></div>
+    <div class="ctl"><label for="rp0">Chamber p₀ <output for="rp0"></output></label><input type="range" id="rp0" min="10" max="200" step="1" value="35" data-dec="0" data-unit=" atm"></div>
+    <div class="ctl"><label for="rT0">Chamber T₀ <output for="rT0"></output></label><input type="range" id="rT0" min="2000" max="3800" step="50" value="3500" data-dec="0" data-unit=" K"></div>
+    <div class="ctl"><label for="rg">Exhaust γ <output for="rg"></output></label><input type="range" id="rg" min="1.15" max="1.4" step="0.01" value="1.22" data-dec="2"></div>
+    <div class="ctl"><label for="rR">Exhaust R <output for="rR"></output></label><input type="range" id="rR" min="287" max="600" step="1" value="520" data-dec="0" data-unit=" J/(kg K)"></div>
+    <div class="ctl"><label for="rAt">Throat area <output for="rAt"></output></label><input type="range" id="rAt" min="0.005" max="0.1" step="0.005" value="0.02" data-dec="3" data-unit=" m²"></div>
+    <div id="ro4" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="rP"></div><figcaption>Thrust of this fixed nozzle versus flight altitude (standard atmosphere), with the design point. The pressure term (p<sub>e</sub> − p<sub>a</sub>)A<sub>e</sub> is negative below the design altitude.</figcaption></figure></div>
+</section>
+
+<div class="prose"><h2 id="key"><span class="sec">Section 10.7</span>Key equations</h2></div>
 <div class="keyeq">
   <div><h4>Quasi-1D</h4>
     $$\rho uA = \text{const},\qquad dp = -\rho u\,du$$
@@ -122,7 +151,7 @@
     $$\text{converging nozzle chokes at } p_b/p_0 = 0.528$$</div>
 </div>
 
-<div class="prose"><h2 id="examples"><span class="sec">Section 10.7</span>Worked examples</h2></div>
+<div class="prose"><h2 id="examples"><span class="sec">Section 10.8</span>Worked examples</h2></div>
 <div class="tabs">
   <div class="tablist"><span class="tab-title">Worked examples</span><button>Ex 10.1 · Design</button><button>Ex 10.2 · Two solutions</button><button>Ex 10.3 · Mass flow</button></div>
   <div class="panel">
@@ -140,14 +169,14 @@
 </div>
 
 <div class="prose">
-  <h2 id="check"><span class="sec">Section 10.8</span>Check your understanding</h2>
+  <h2 id="check"><span class="sec">Section 10.9</span>Check your understanding</h2>
   <div class="selfcheck">
     <div class="sc"><p>Sketch M(x) for a C–D nozzle with a sonic throat and a fully supersonic, isentropic diverging section.</p><details><summary>Answer</summary><p>M rises from near 0 in the reservoir, passes 1 exactly at the throat, and keeps rising to M<sub>e</sub> at the exit; p, T and ρ fall monotonically; p₀ and T₀ are constant.</p></details></div>
     <div class="sc"><p>A converging nozzle exhausts to p<sub>b</sub>/p₀ = 0.3. What is the exit Mach number and exit pressure?</p><details><summary>Answer</summary><p>Choked: M<sub>e</sub> = 1, p<sub>e</sub> = 0.528p₀ &gt; p<sub>b</sub> (underexpanded; the jet expands outside).</p></details></div>
     <div class="sc"><p>Why must the flow be sonic at a minimum-area section, not anywhere else?</p><details><summary>Answer</summary><p>dA/A = (M² − 1)du/u: with M = 1 the left side must vanish, so dA = 0.</p></details></div>
   </div>
 
-  <h2 id="practice"><span class="sec">Section 10.9</span>Practice problem generator</h2>
+  <h2 id="practice"><span class="sec">Section 10.10</span>Practice problem generator</h2>
   <p>Conceptual and numerical nozzle problems with full solutions.</p>
 </div>
 <div id="gen"></div>
@@ -157,6 +186,7 @@
 <script src="../../assets/js/aae334/engine.js"></script>
 <script src="../../assets/js/aae334/gen-exam2.js"></script>
 <script src="../../assets/js/aae334/gen-lessons.js"></script>
+<script src="../../assets/js/aae334/gen-final.js"></script>
 <script src="../../assets/js/aae334/lessons.js"></script>
 <script>
 (function () {
@@ -208,7 +238,16 @@
     UI.readout("#ro3", [["exit Mach number", fmt(m, 4)], ["exit pressure", fmt(p0 / 1000 * Math.max(pb, 0.528282), 4) + " kPa"], ["mass flow", fmt(mflow(m), 4) + " kg/s"], ["choked mass flow", fmt(mch, 4) + " kg/s"], ["state", pb <= 0.528282 ? "choked (underexpanded jet if p_b < p*)" : "unchoked, p_e = p_b"]]);
     UI.live("#lab3", pb <= 0.528282 ? "choked" : "not choked");
   });
-  AQL.practice("#gen", ["L10-concept", "L10-aastar", "L7-sonic", "p2-tunnel"]);
+  UI.wire("#lab4", () => {
+    const z = UI.val("rz") * 1000, p0 = UI.val("rp0") * 101325, T0 = UI.val("rT0"), gg = UI.val("rg"), Rg = UI.val("rR"), At = UI.val("rAt"), g0 = 9.80665;
+    const pe = GD.atmosphere(z).p, Me = I.M_from_p0_p(p0 / pe, gg), Te = T0 / I.T0_T(Me, gg), Ve = Me * Math.sqrt(gg * Rg * Te);
+    const md = p0 * At * Math.sqrt(gg / (Rg * T0)) * Math.pow(2 / (gg + 1), (gg + 1) / (2 * (gg - 1))), Ae = At * I.A_Astar(Me, gg);
+    const zs = UI.linspace(0, 60000, 121), Tz = zs.map(h => (md * Ve + (pe - GD.atmosphere(h).p) * Ae) / 1000);
+    UI.plot("#rP", { xlabel: "altitude (km)", ylabel: "thrust (kN)", h: 290, series: [{ x: zs.map(h => h / 1000), y: Tz, c: 4, width: 2.4 }], points: [{ x: z / 1000, y: md * Ve / 1000, c: 1, label: "design" }], hlines: [{ y: md * Ve / 1000, c: 6 }] });
+    UI.readout("#ro4", [["p_e = p_a(design)", fmt(pe, 4) + " Pa"], ["M_e", fmt(Me, 4)], ["T_e", fmt(Te, 4) + " K"], ["V_e", fmt(Ve, 4) + " m/s"], ["ṁ", fmt(md, 4) + " kg/s"], ["thrust at design", fmt(md * Ve / 1000, 4) + " kN"], ["I_sp at design = V_e/g₀", fmt(Ve / g0, 4) + " s"], ["A_e, d_e", `${fmt(Ae, 4)} m², ${fmt(Math.sqrt(4 * Ae / Math.PI), 4)} m`], ["sea-level thrust", fmt(Tz[0], 4) + " kN"]]);
+    UI.live("#lab4", `I_sp = ${fmt(Ve / g0, 4)} s`);
+  });
+  AQL.practice("#gen", ["F-nozzle-c", "L10-concept", "L10-aastar", "p2f-nozzle", "p2f-rocket", "L7-sonic"]);
 })();
 </script>
 </body>
