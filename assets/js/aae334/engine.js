@@ -206,7 +206,7 @@
     };
     function draw() {
       const fmt = el.querySelector(".aq-fmt").value, half = fmt === "half";
-      const ids1 = ORDER.filter(id => TOPICS[id].exam === cfg.exam && TOPICS[id].part === "I");
+      const ids1 = cfg.partI.ids ? cfg.partI.ids.filter(id => TOPICS[id] && TOPICS[id].part === "I") : ORDER.filter(id => TOPICS[id].exam === cfg.exam && TOPICS[id].part === "I");
       const p1 = [], p2 = [];
       if (fmt !== "II") {
         const goal = half ? cfg.partI.target / 2 : cfg.partI.target;
@@ -221,7 +221,7 @@
           counts[id] = (counts[id] || 0) + 1; p1.push(p); tot += p.pts;
         }
         // keep the exam's order: concepts of wings first, then stability, then compressible flow
-        p1.sort((a, b) => (TOPICS[a.topic].order || 0) - (TOPICS[b.topic].order || 0));
+        p1.sort((a, b) => cfg.partI.ids ? ids1.indexOf(a.topic) - ids1.indexOf(b.topic) : (TOPICS[a.topic].order || 0) - (TOPICS[b.topic].order || 0));
       }
       if (fmt !== "I") {
         const lists = half ? R.sample(cfg.partII, 2) : cfg.partII;
@@ -275,11 +275,11 @@
   }
 
   // ---------- per-topic progress ----------
-  function mastery(target, exam) {
+  function mastery(target, exam, idList) {
     const el = typeof target === "string" ? document.querySelector(target) : target;
     if (!el) return { render() {} };
     const render = () => {
-      const ids = ORDER.filter(id => TOPICS[id].exam === exam);
+      const ids = idList ? idList.filter(id => TOPICS[id]) : ORDER.filter(id => TOPICS[id].exam === exam);
       el.innerHTML = `<div class="mastery">${ids.map(id => {
         const s = stats(id), pct = s.h.length ? Math.round(100 * s.h.reduce((a, b) => a + b, 0) / s.h.length) : 0;
         return `<div><b>${TOPICS[id].title}</b><br><span class="aq-muted">${s.n ? `${s.n} tried · last ${s.h.length}: ${pct}%` : "not tried yet"}</span><div class="bar"><span style="width:${pct}%"></span></div></div>`;

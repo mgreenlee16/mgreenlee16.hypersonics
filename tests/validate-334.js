@@ -9,6 +9,7 @@ const AQ = require("../assets/js/aae334/engine.js");
 global.AQ = AQ;
 const H = require("../assets/js/aae334/gen-exam2.js");
 require("../assets/js/aae334/gen-lessons.js");
+const F = require("../assets/js/aae334/gen-final.js");
 let n = 0, fails = 0;
 function check(name, got, want, tol) {
   n++; const ok = Math.abs(got - want) <= tol * Math.abs(want || 1); if (!ok) fails++;
@@ -40,6 +41,22 @@ check("elliptic lift slope, AR 8, a0 = 2π: a/a0", H.finiteSlope(2 * Math.PI, 8)
 { const p = H.airplane({ a0w: 6, a0lw: -3 * D, cmac: -0.05, Sw: 18, ARw: 6, St: 3, ARt: 4, a0t: 2 * Math.PI, lt: 4, kappa: 2, xac: 0.25, xcg: 0.25, iw: 0, it: 0 });
   check("exam-style trim: C_L = W/(qS_w)", 2 * 14131 / (1.225 * 67.056 ** 2 * 18), 0.2850, 0.002);
   console.log(`      (finite-wing slopes a_w = ${p.aw.toFixed(4)}, a_t = ${p.at.toFixed(4)}; x̄_np = ${p.xnp.toFixed(4)}, x̄_cg for SM 0.2 = ${(p.xnp - 0.2).toFixed(4)})`); }
+
+// ---------- final-exam physics: HW12 key and textbook values ----------
+{ const M = 0.65, b = Math.sqrt(1 - M * M), C = -0.6;
+  check("HW12: Prandtl–Glauert Cp,min", C / b, -0.790, 0.002);
+  check("HW12: Karman–Tsien Cp,min", C / (b + M * M / (1 + b) * C / 2), -0.872, 0.002);
+  check("HW12: Laitone Cp,min", C / (b + M * M * (1 + 0.2 * M * M) / (2 * b) * C), -1.0362, 0.001);
+  check("HW12: critical Mach (PG)", GD.bisect(m => C / Math.sqrt(1 - m * m) - 2 / (1.4 * m * m) * (Math.pow((2 + 0.4 * m * m) / 2.4, 3.5) - 1), 0.2, 0.99, 1e-10), 0.6886, 0.001);
+  const o = GD.obliqueShock(3, 20 * Math.PI / 180, 1.4);
+  check("oblique shock M=3, θ=20°: β (deg)", o.beta * 180 / Math.PI, 37.76, 0.002);
+  check("oblique shock M=3, θ=20°: M2", o.M2, 1.994, 0.002);
+  check("Prandtl–Meyer ν(2) (deg)", GD.nu(2, 1.4) * 180 / Math.PI, 26.38, 0.001);
+  const D = Math.PI / 180, bt = Math.sqrt(2.5 * 2.5 - 1), r = F.linearAirfoil(() => -0.02 + 0, () => -0.02, 2.5, 0); // flat cambered plate check
+  check("linear theory: inclined flat plate c_l = 4δ/β", r.cl, 4 * 0.02 / bt, 1e-6);
+  const p = F.linearAirfoil(x => 2 * 0.05 * (1 - 2 * x), x => -2 * 0.05 * (1 - 2 * x), 2, 3 * D), b2 = Math.sqrt(3);
+  check("HW12 P1 parabolic: c_d = (4/β)(α² + (4/3)(t/c)²)", p.cd, 4 / b2 * ((3 * D) ** 2 + 4 / 3 * 0.0025), 1e-4);
+  check("HW12 P1 parabolic: c_m,LE = −2α/β", p.cm, -2 * 3 * D / b2, 1e-4); }
 
 // every generator: builds, has finite answers, and passes its own verify()
 for (const id of AQ.ORDER) {
