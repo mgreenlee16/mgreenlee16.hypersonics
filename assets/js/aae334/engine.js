@@ -126,7 +126,7 @@
       earned = all ? p.pts : 0;
     } else {
       box.querySelectorAll(".aq-parts input").forEach((inp, k) => {
-        const pt = p.parts[k], v = parseNum(inp.value), ok = isFinite(v) && near(v, pt.ans, pt.tol);
+        const pt = p.parts[k], v = parseNum(inp.value), ok = isFinite(v) && (near(v, pt.ans, pt.tol) || (pt.alt || []).some(a => near(v, a, pt.tol)));
         inp.classList.toggle("ok", ok); inp.classList.toggle("no", !ok); inp.readOnly = true;
         const exp = document.createElement("span"); exp.className = "aq-exp"; exp.textContent = ok ? "✓" : `answer: ${UI.fmt(pt.ans, 4)}`;
         inp.parentNode.appendChild(exp);

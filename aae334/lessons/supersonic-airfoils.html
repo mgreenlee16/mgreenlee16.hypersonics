@@ -52,11 +52,11 @@
   $$c_d = \int_0^1\left(C_{p,u}\theta_u + C_{p,l}\theta_l\right)dx = \frac{2}{\beta}\int_0^1(\theta_u^2 + \theta_l^2)\,dx .$$
   <p>Substituting θ<sub>u</sub> = y<sub>c</sub>′ + y<sub>t</sub>′ − α and θ<sub>l</sub> = α − y<sub>c</sub>′ + y<sub>t</sub>′, the cross terms in y<sub>t</sub>′ cancel:</p>
   $$c_d = \frac{4}{\beta}\left[\alpha^2 + 2\alpha\Delta\alpha + K_2 + K_3\right]\ \xrightarrow{\ \Delta\alpha = 0\ }\ \frac4\beta\left[\alpha^2 + K_2 + K_3\right].$$
-  <p>Three separate contributions: drag due to lift (α²), due to camber (K₂) and due to thickness (K₃). All are <b>wave drag</b>: they exist in inviscid supersonic flow, carried away by the shock and expansion waves. Equivalently, c<sub>d</sub> = (4/β)[(α + Δα)² + (K₂ − Δα²) + K₃]; some equation sheets write (α + Δα)² + K₂ + K₃, with K₂ measured from the line joining the leading and trailing edges.</p>
+  <p>Three separate contributions: drag due to lift (α²), due to camber (K₂) and due to thickness (K₃). All are <b>wave drag</b>: they exist in inviscid supersonic flow, carried away by the shock and expansion waves. <b>The course equation sheet</b> writes c<sub>d</sub> = (4/β)[(α + Δα)² + K₂ + K₃]. That is the same as the result above whenever Δα = 0 (the camber line starts and ends on the chord, the usual case). When Δα ≠ 0 the direct integration gives (4/β)[(α + Δα)² + (K₂ − Δα²) + K₃]: for a camber line y<sub>c</sub> = −δx the sheet's form counts δ² twice. Check with a flat plate written as y = −δx, which must have c<sub>d</sub> = 4δ²/β. Ask your instructor which form the exam key uses, and show the integration so either way your work is clear.</p>
 
   <h2 id="cm"><span class="sec">Section 13.5</span>Moment coefficient</h2>
   <p>Taking moments about the leading edge (nose-up positive), a pressure difference behind the leading edge pushing down gives a nose-down moment:</p>
-  $$c_{m,LE} = \int_0^1(C_{p,u} - C_{p,l})\,x\,dx = \frac4\beta\left[K_1 - \frac{\alpha}{2}\right].$$
+  $$c_{m,LE} = \int_0^1(C_{p,u} - C_{p,l})\,x\,dx = \frac4\beta\left[K_1 - \frac{\alpha}{2}\right],\qquad \frac{x_{ac}}{c} = \frac12,\qquad c_{m,ac} = \frac{4(K_1 + \Delta\alpha/2)}{\beta}.$$
   <p>For a flat plate c<sub>m,LE</sub> = −2α/β = −c<sub>l</sub>/2: the center of pressure is at <b>mid-chord</b>, not at the quarter chord as in subsonic thin-airfoil theory. That aft shift of the aerodynamic center as an airplane goes supersonic increases its static margin and trim drag.</p>
 </div>
 

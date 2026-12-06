@@ -11,11 +11,13 @@
 <div class="prose">
   <div class="eyebrow">AAE 334 · Final Exam</div>
   <h1>Final Exam Review</h1>
-  <p class="lead">The final is cumulative. Its Part II problems come mostly from the last part of the course: supersonic airfoils by linear theory and by shock-expansion theory, plus a stability problem. This page has the scope, an objectives checklist, a formula summary, worked problems, a practice-exam generator in the format of last year's final, a topic drill and your progress.</p>
-  <div class="note"><b>Format (from last year's final)</b>2 hours, closed book, equation sheet and paper isentropic/shock tables (closest entry, no interpolation), non-graphing calculator. <b>Part I</b>: 22 questions × 2 points, mostly multiple choice and fill-in, covering the whole course (boundary layers and XFLR5 plots, wings and induced drag, stability, nozzles, shocks, compressibility and supersonic airfoils). <b>Part II</b>: three problems: a linearized supersonic airfoil (20 pts), a shock-expansion airfoil (20 pts) and a wing–tail stability problem (16 pts). Homework HW 10–12 covers the new material. I'll adjust this page if this year's review slides say otherwise.</div>
+  <p class="lead">The qualitative part of the final covers the whole course; the quantitative part covers only the material after Exam 2: nozzles and wind tunnels, oblique shocks, expansion fans, shock-expansion theory, and supersonic and subsonic linear airfoil theory. This page has the scope from the review, an objectives checklist, the course's formulas, practice prompts from the review with answers, worked problems, a practice-exam generator, a topic drill and your progress.</p>
+  <div class="note"><b>Format (from the final-exam review)</b>Like previous exams: 2 hours, closed book and notes, allowable calculators only. The equation sheet, paper compressible-flow tables and the θ–β–M chart are provided (read angles to the nearest 0.2°). <b>Part I</b> (qualitative) is cumulative: ~22 questions × 2 points last year, covering boundary layers and XFLR5 plots, stall and high-lift devices, wings, stability, nozzles, shocks, compressibility and supersonic airfoils. <b>Part II</b> (quantitative) is post-Exam-2 material only. Study lectures 1–34, HW 1–12, Exams 1 and 2 and the Fall 2024 exams, and the knowledge and computational check boxes.</div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="#objectives">Objectives checklist</a></li>
+    <li><a href="#theories">Which theory, when</a></li>
     <li><a href="#sheet">Formula summary</a></li>
+    <li><a href="#prompts">Review prompts, with answers</a></li>
     <li><a href="#trends">Trend tables</a></li>
     <li><a href="#mistakes">Mistakes that cost points</a></li>
     <li><a href="#worked">Worked exam-style problems</a></li>
@@ -46,7 +48,8 @@
   <h3>Nozzles and rockets (HW 10)</h3>
   <ul class="checklist ck" data-ck="N">
     <li>Find A<sub>e</sub>/A*, ṁ, the design back pressure, the subsonic-choked back pressure and the back pressure for a shock at the exit.</li>
-    <li>Classify a nozzle as unchoked, shock inside, overexpanded, perfectly expanded or underexpanded from p<sub>b</sub>.</li>
+    <li>Classify a nozzle as unchoked, shock inside, overexpanded, perfectly expanded or underexpanded from p<sub>b</sub>, and sketch M(x) and p(x) for all seven cases.</li>
+    <li>Find the minimum plenum pressure that chokes the throat for a given back pressure, and the throat and exit conditions when the flow is unchoked.</li>
     <li>Compute rocket thrust T = ṁV<sub>e</sub> + (p<sub>e</sub> − p<sub>a</sub>)A<sub>e</sub> and I<sub>sp</sub> for γ ≠ 1.4.</li>
   </ul>
   <h3>Subsonic compressibility (HW 12)</h3>
@@ -54,7 +57,7 @@
     <li>Apply the Prandtl–Glauert, Kármán–Tsien and Laitone rules to C<sub>p</sub>, and Prandtl–Glauert to c<sub>l</sub>, c<sub>m</sub> and lift slopes.</li>
     <li>Compute C<sub>p,cr</sub> and decide whether a flow is subcritical or supercritical; explain M<sub>cr</sub>, drag divergence, sweep and supercritical airfoils.</li>
   </ul>
-  <h3>Earlier material that appears in Part I</h3>
+  <h3>Earlier material that appears in Part I (cumulative)</h3>
   <ul class="checklist ck" data-ck="E">
     <li>Read XFLR5 wall-shear (τ<sub>w</sub>) and C<sub>p</sub> plots: laminar/turbulent regions, transition, separation, adverse gradients, the C<sub>p,min</sub> point.</li>
     <li>Stall types, flaps and slats, turbulent vs laminar boundary layers, the drag crisis.</li>
@@ -62,16 +65,26 @@
     <li>Normal shocks, Pitot probes and isentropic trends.</li>
   </ul>
 
-  <h2 id="sheet"><span class="sec">Part 2</span>Formula summary</h2>
+  <h2 id="theories"><span class="sec">Part 2</span>Which theory, when</h2>
+  <table class="data text"><thead><tr><th>Mach range</th><th>Regime</th><th>Theory</th><th>Assumptions</th><th>Key results</th></tr></thead><tbody>
+    <tr><td>M &lt; 0.3</td><td>Incompressible</td><td>Thin-airfoil theory</td><td>inviscid, irrotational, small disturbance</td><td>c<sub>l</sub> = 2π(α − α<sub>L=0</sub>); Fourier coefficients from dz<sub>c</sub>/dx; a.c. at c/4</td></tr>
+    <tr><td>M &lt; 0.8</td><td>Subsonic</td><td>Subsonic linear theory</td><td>inviscid, irrotational</td><td>Prandtl–Glauert C<sub>p</sub> = C<sub>p0</sub>/√(1 − M²) (also Kármán–Tsien, Laitone)</td></tr>
+    <tr><td>0.8 – 1.2</td><td>Transonic</td><td>(nonlinear)</td><td>weak shocks; boundary-layer separation important</td><td>C<sub>p,cr</sub>, M<sub>cr</sub>; sweep: M<sub>n</sub> = M cos Λ; supercritical airfoils, area rule</td></tr>
+    <tr><td>M &gt; 1.2</td><td>Supersonic</td><td>Shock-expansion theory</td><td>inviscid, attached oblique shocks</td><td>θ–β–M chart, shock tables, Prandtl–Meyer function</td></tr>
+    <tr><td>1.2 – 5</td><td>Supersonic</td><td>Supersonic linear theory</td><td>inviscid, irrotational, small disturbance</td><td>C<sub>p</sub> = ±2θ/√(M² − 1) (+ upper, − lower with slopes); a.c. at c/2</td></tr>
+    <tr><td>M &gt; 5</td><td>Hypersonic</td><td>Newtonian theory</td><td>—</td><td><b>Not on the final</b> (see this site's hypersonics lessons if curious)</td></tr>
+  </tbody></table>
+
+  <h2 id="sheet"><span class="sec">Part 3</span>Formula summary</h2>
   <p>My own summary, not the official equation sheet. The <a href="tables.html">tables page</a> has the isentropic, normal-shock and Prandtl–Meyer tables and a θ–β–M chart.</p>
 </div>
 <div class="keyeq wide">
-  <div><h4>Linear supersonic airfoil theory</h4>
-    $$\beta = \sqrt{M_\infty^2 - 1},\qquad C_p = \frac{2\theta}{\beta}\ \ (\theta = \text{local turning into the flow})$$
-    $$\theta_u = \frac{dy_u}{dx} - \alpha,\quad \theta_l = \alpha - \frac{dy_l}{dx},\quad y_{u,l} = y_c \pm y_t$$
-    $$c_l = \frac{4(\alpha + \Delta\alpha)}{\beta},\quad c_d = \frac{4}{\beta}\left[\alpha^2 + 2\alpha\Delta\alpha + K_2 + K_3\right],\quad c_{m,LE} = \frac4\beta\left[K_1 - \frac\alpha2\right]$$
-    $$\Delta\alpha = -\int_0^1\frac{dy_c}{dx}dx,\ K_1 = \int_0^1\frac{dy_c}{dx}x\,dx,\ K_2 = \int_0^1\left(\frac{dy_c}{dx}\right)^2dx,\ K_3 = \int_0^1\left(\frac{dy_t}{dx}\right)^2dx$$
-    <p>Diamond: K₃ = (t/c)²; parabolic/biconvex: K₃ = (4/3)(t/c)². When the camber line ends on the chord (Δα = 0) these are the usual c<sub>d</sub> = (4/β)(α² + K₂ + K₃) and c<sub>m,LE</sub> = (4/β)(K₁ − α/2).</p></div>
+  <div><h4>Linear supersonic airfoil theory (course sheet)</h4>
+    $$\beta = \sqrt{M_\infty^2 - 1},\quad C_p = \frac{2\theta}{\beta},\quad \bar x = x/c,\ \bar y = y/c,\quad y_{u,l} = y_c \pm y_t$$
+    $$c_l = \frac{4(\alpha + \Delta\alpha)}{\beta},\qquad c_d = \frac4\beta\left[(\alpha + \Delta\alpha)^2 + K_2 + K_3\right]$$
+    $$c_{m,LE} = \frac4\beta\left[-\frac12\alpha + K_1\right],\qquad \frac{x_{ac}}{c} = \frac12,\qquad c_{m,ac} = \frac{4(K_1 + \Delta\alpha/2)}{\beta}$$
+    $$\Delta\alpha = -\int_0^1\frac{dy_c}{dx}dx = -(y_{TE} - y_{LE}),\ K_1 = \int_0^1\frac{dy_c}{dx}x\,dx,\ K_2 = \int_0^1\left(\frac{dy_c}{dx}\right)^2dx,\ K_3 = \int_0^1\left(\frac{dy_t}{dx}\right)^2dx$$
+    <p>Diamond: K₃ = (t/c)²; biconvex: K₃ = (4/3)(t/c)². <b>Caution:</b> when the camber line does not end on the chord (Δα ≠ 0, e.g. y<sub>c</sub> = −δx), integrating C<sub>p</sub>θ directly gives c<sub>d</sub> = (4/β)[α² + 2αΔα + K₂ + K₃], which is the sheet's value minus (4/β)Δα². A flat plate written as y = −δx must have c<sub>d</sub> = 4δ²/β, and only the direct form gives that. When Δα = 0 the two agree. Ask your instructor which form the key uses; the practice problems accept either.</p></div>
   <div><h4>Oblique shocks and expansions</h4>
     $$\tan\theta = 2\cot\beta\,\frac{M_1^2\sin^2\beta - 1}{M_1^2(\gamma + \cos2\beta) + 2},\quad M_{n1} = M_1\sin\beta,\quad M_2 = \frac{M_{n2}}{\sin(\beta - \theta)}$$
     $$\nu(M) = \sqrt{\tfrac{\gamma+1}{\gamma-1}}\tan^{-1}\sqrt{\tfrac{\gamma-1}{\gamma+1}(M^2 - 1)} - \tan^{-1}\sqrt{M^2 - 1},\qquad \nu_2 = \nu_1 + \theta$$
@@ -84,13 +97,13 @@
     $$\text{PG: } C_p = \frac{C_{p0}}{\sqrt{1 - M_\infty^2}},\qquad \text{KT: } C_p = \frac{C_{p0}}{\sqrt{1 - M_\infty^2} + \frac{M_\infty^2}{1 + \sqrt{1 - M_\infty^2}}\frac{C_{p0}}{2}}$$
     $$\text{Laitone: } C_p = \frac{C_{p0}}{\sqrt{1 - M_\infty^2} + \frac{M_\infty^2\left(1 + \frac{\gamma-1}{2}M_\infty^2\right)}{2\sqrt{1 - M_\infty^2}}C_{p0}}$$
     $$C_{p,cr} = \frac{2}{\gamma M_\infty^2}\left[\left(\frac{2 + (\gamma-1)M_\infty^2}{\gamma + 1}\right)^{\frac{\gamma}{\gamma-1}} - 1\right],\qquad c_l = \frac{c_{l,0}}{\sqrt{1 - M_\infty^2}}$$</div>
-  <div><h4>Stability (Part II problem 3)</h4>
+  <div><h4>Stability (Part I only on this final)</h4>
     $$C_{L\alpha} = a_w + \tfrac{S_t}{S_w}a_t\left(1 - \tfrac{d\varepsilon}{d\alpha}\right),\quad C_L = C_{L\alpha}\alpha_a,\quad C_{M,cg} = C_{M0} + C_{M\alpha}\alpha_a$$
     $$C_{M\alpha} = C_{L\alpha}(\bar x_{cg} - \bar x_{ac}) - V_Ha_t\left(1 - \tfrac{d\varepsilon}{d\alpha}\right),\quad V_H = \frac{S_t\ell_t}{S_w\bar c},\quad a = \frac{a_0}{1 + a_0/(\pi AR)}$$</div>
 </div>
 
 <div class="prose">
-  <h2 id="trends"><span class="sec">Part 3</span>Trend tables</h2>
+  <h2 id="trends"><span class="sec">Part 4</span>Trend tables</h2>
   <table class="data text"><thead><tr><th>Quantity</th><th>Normal shock</th><th>Weak oblique shock</th><th>Expansion fan</th></tr></thead><tbody>
     <tr><td>Mach number</td><td>decreases (to M &lt; 1)</td><td>decreases (usually stays &gt; 1)</td><td>increases</td></tr>
     <tr><td>p, T, ρ</td><td>increase</td><td>increase</td><td>decrease</td></tr>
@@ -106,7 +119,21 @@
     <tr><td>Center of pressure (flat plate)</td><td>quarter chord</td><td>mid-chord</td></tr>
   </tbody></table>
 
-  <h2 id="mistakes"><span class="sec">Part 4</span>Mistakes that cost points</h2>
+  <h2 id="prompts"><span class="sec">Part 5</span>Review prompts, with answers</h2>
+  <p>The review's practice questions, answered. Say your answer out loud or sketch it first, then open the answer.</p>
+  <div class="selfcheck">
+    <div class="sc"><p>Draw three lift curves on the same axes: a clean airfoil, the airfoil with a trailing-edge flap deflected, and with a leading-edge slat deflected.</p><details><summary>Answer</summary><p>Flap: the curve shifts up and to the left (α<sub>L=0</sub> more negative) with about the same slope; c<sub>l,max</sub> is higher, reached at a slightly lower α. Slat: nearly the same curve as the clean airfoil at low α, but it continues to a much higher stall angle and higher c<sub>l,max</sub>.</p></details></div>
+    <div class="sc"><p>Advantages and disadvantages of laminar flow on an airfoil (skin friction, pressure drag, stall)? How do you find transition on a τ<sub>w</sub> plot?</p><details><summary>Answer</summary><p>Laminar flow has lower skin-friction drag, but its less full velocity profile separates more easily in an adverse pressure gradient: larger separated regions raise pressure (form) drag, laminar separation bubbles appear, and stall can come earlier or more abruptly. Turbulent flow costs skin friction but resists separation. On a wall-shear plot, transition is where τ<sub>w</sub> rises suddenly (often just after a dip to zero, a laminar separation bubble that reattaches turbulent); separation is where τ<sub>w</sub> goes through zero.</p></details></div>
+    <div class="sc"><p>Effect of thickness on the lift and drag of an airfoil, subsonic and supersonic?</p><details><summary>Answer</summary><p>Thin-airfoil theory: thickness does not change the lift in either regime. Subsonic inviscid flow has no drag; in reality thickness affects viscous (pressure) drag and c<sub>l,max</sub> (which peaks around 12–15% thickness), and it lowers M<sub>cr</sub>. Supersonic: thickness adds wave drag (4/β)K₃ ∝ (t/c)², so supersonic airfoils are thin with sharp leading edges.</p></details></div>
+    <div class="sc"><p>Define the center of pressure and the aerodynamic center. Where is the aerodynamic center by thin-airfoil theory, subsonic and supersonic?</p><details><summary>Answer</summary><p>Center of pressure: where the resultant force acts (zero moment); it moves with α. Aerodynamic center: the point about which the moment does not change with α. Thin-airfoil theory puts it at c/4 subsonically and c/2 supersonically (x<sub>ac</sub>/c = 1/2, c<sub>m,ac</sub> = 4(K₁ + Δα/2)/β).</p></details></div>
+    <div class="sc"><p>Effect of aspect ratio on the lift and drag of a wing in incompressible flow?</p><details><summary>Answer</summary><p>Higher AR: larger lift slope a = a₀/(1 + a₀/(πeAR)), smaller induced angle and induced drag C<sub>Di</sub> = C<sub>L</sub>²/(πeAR); the drag polar gets narrower. As AR → ∞ the wing behaves like the airfoil.</p></details></div>
+    <div class="sc"><p>Conditions for equilibrium? For a longitudinally stable airplane, should C<sub>M</sub>|<sub>C<sub>L</sub>=0</sub> and ∂C<sub>M</sub>/∂C<sub>L</sub> be positive, negative or zero? What is the tail volume coefficient?</p><details><summary>Answer</summary><p>Equilibrium: zero net force and zero moment about the CG (C<sub>M,cg</sub> = 0). Stable and trimmable at positive lift: C<sub>M0</sub> &gt; 0 and ∂C<sub>M</sub>/∂C<sub>L</sub> = −SM &lt; 0. V<sub>H</sub> = S<sub>t</sub>ℓ<sub>t</sub>/(S<sub>w</sub>c̄): a bigger value moves the neutral point aft and increases the static margin.</p></details></div>
+    <div class="sc"><p>Sketch M(x) and p(x) in a C–D nozzle for: subsonic everywhere, subsonic choked, shock inside, shock at the exit, overexpanded, perfectly expanded, underexpanded.</p><details><summary>Answer</summary><p>See the interactive in <a href="lessons/nozzles.html#lab2">Lesson 10</a> (move the back pressure through each case) and the matching question in the drill. Key features: the throat is sonic in every case except the first; with a shock inside, p jumps up and M drops below 1, then the subsonic diffuser raises p to p<sub>b</sub>; in the last three cases the flow inside is identical and only the exit waves differ.</p></details></div>
+    <div class="sc"><p>For an airfoil with flat faces at α &gt; ε (its leading-edge half-angle), which surfaces must be below p∞, which above, and which can't you tell?</p><details><summary>Answer</summary><p>Add up the turns from the freestream to each face. Every upper face has been turned away from the flow (the upper front face by α − ε &gt; 0 of expansion), so all upper surfaces are below p∞. Lower faces whose net turn into the flow is still positive (α, α + ε, α − ε) are above p∞. A face whose net angle depends on a quantity not fixed relative to α (e.g. α − ε₂ with an unrelated rear angle ε₂) can't be decided without numbers. Practice with the "Which surfaces are above or below p∞?" drill topic.</p></details></div>
+    <div class="sc"><p>The Boeing wind tunnel runs at M = 0.15. How would you approximate the lift of the same airfoil at M = 0.6?</p><details><summary>Answer</summary><p>Prandtl–Glauert: c<sub>l</sub>(0.6) = c<sub>l</sub>(0.15)·√(1 − 0.15²)/√(1 − 0.6²) = c<sub>l</sub>(0.15) × 0.9887/0.8 = 1.236 c<sub>l</sub>(0.15), valid while the flow stays subcritical.</p></details></div>
+  </div>
+
+  <h2 id="mistakes"><span class="sec">Part 6</span>Mistakes that cost points</h2>
   <ul>
     <li><b>Signs in linear theory.</b> θ is the turn <i>into</i> the flow: positive gives compression (C<sub>p</sub> &gt; 0). On the lower surface, θ<sub>l</sub> = α − dy<sub>l</sub>/dx.</li>
     <li><b>Thickness gives drag, not lift.</b> K₃ only appears in c<sub>d</sub>. If the "camber line" is straight but tilted (y<sub>c</sub> = −δx), it just changes the angle of attack to α + δ.</li>
@@ -120,35 +147,35 @@
     <li><b>γ ≠ 1.4.</b> For rocket exhaust the air tables do not apply; use the equations with the given γ.</li>
   </ul>
 
-  <h2 id="worked"><span class="sec">Part 5</span>Worked exam-style problems</h2>
+  <h2 id="worked"><span class="sec">Part 7</span>Worked exam-style problems</h2>
   <p>Each tab draws a fresh Part II problem with its full solution. Work it on paper first. "Another one" gives new numbers.</p>
 </div>
 <div class="tabs" id="worked-tabs">
   <div class="tablist"><span class="tab-title">Problems</span>
-    <button>Linear theory airfoil</button><button>Shock-expansion airfoil</button><button>Stability in a maneuver</button><button>Oblique shock reflection</button><button>Shock + expansion turns</button><button>Nozzle ranges</button><button>Rocket</button><button>Compressibility</button></div>
-  <div class="panel" data-gen="p2f-linear"></div><div class="panel" data-gen="p2f-shockexp"></div><div class="panel" data-gen="p2f-stab"></div><div class="panel" data-gen="p2f-oblique"></div>
+    <button>Linear theory airfoil</button><button>Shock-expansion airfoil</button><button>Unchoked / plenum nozzle</button><button>Oblique shock reflection</button><button>Shock + expansion turns</button><button>Nozzle ranges</button><button>Rocket</button><button>Compressibility</button></div>
+  <div class="panel" data-gen="p2f-linear"></div><div class="panel" data-gen="p2f-shockexp"></div><div class="panel" data-gen="p2f-nozzle"></div><div class="panel" data-gen="p2f-oblique"></div>
   <div class="panel" data-gen="p2f-pm"></div><div class="panel" data-gen="p2f-nozzle"></div><div class="panel" data-gen="p2f-rocket"></div><div class="panel" data-gen="p2f-pg"></div>
 </div>
 
 <div class="prose">
-  <h2 id="exam"><span class="sec">Part 6</span>Practice exam generator</h2>
-  <p>A practice final in last year's format: about 22 Part I questions (44 points, cumulative) followed by three Part II problems (56 points: a linear-theory airfoil, a shock-expansion problem and a stability or nozzle/compressibility problem). Work Part II on paper, enter your final answers, then submit to see the score and full solutions.</p>
+  <h2 id="exam"><span class="sec">Part 8</span>Practice exam generator</h2>
+  <p>A practice final in the format from the review and last year's exam: Part I (about 44 points, cumulative, 2 points per question) followed by three Part II problems on post-Exam-2 material only (56 points: a supersonic linear-theory airfoil; a shock-expansion, oblique-shock or expansion-fan problem; and a nozzle, wind-tunnel or subsonic-compressibility problem). Work Part II on paper, enter your final answers, then submit to see the score and full solutions.</p>
 </div>
 <div id="examF"></div>
 
 <div class="prose">
-  <h2 id="drill"><span class="sec">Part 7</span>Topic drill</h2>
+  <h2 id="drill"><span class="sec">Part 9</span>Topic drill</h2>
   <p>One problem at a time from the topics you select.</p>
 </div>
 <div id="drillF"></div>
 
-<div class="prose"><h2 id="progress"><span class="sec">Part 8</span>Your progress</h2><p>Average credit on your last attempts of each final-exam topic.</p></div>
+<div class="prose"><h2 id="progress"><span class="sec">Part 10</span>Your progress</h2><p>Average credit on your last attempts of each final-exam topic.</p></div>
 <div id="mastF"></div>
 
 <div class="prose">
-  <h2 id="study"><span class="sec">Part 9</span>How to study for it</h2>
+  <h2 id="study"><span class="sec">Part 11</span>How to study for it</h2>
   <ul>
-    <li><b>Practice like you play.</b> Rework HW 10–12 and last year's final on blank paper with only the equation sheet, the tables and the θ–β–M chart, under a 2-hour timer.</li>
+    <li><b>Practice like you play.</b> Rework HW 1–12, Exams 1 and 2 and last year's final on blank paper with only the equation sheet, the tables and the θ–β–M chart, under a 2-hour timer.</li>
     <li><b>Draw the airfoil first.</b> For every supersonic airfoil problem, sketch the surfaces, mark each corner as shock or expansion, and number the regions before computing anything.</li>
     <li><b>Read the chart carefully.</b> On the θ–β–M chart, try to read β to within about 0.2°, and always use the weak branch.</li>
     <li><b>Mix old and new.</b> Part I covers the whole course; take a few Exam 2 drills too, especially stability and the shear-stress / C<sub>p</sub> plot questions.</li>
@@ -182,15 +209,15 @@
     };
     show();
   });
-  const partI = ["F-linear-c", "F-critical", "F-cpcr", "F-wings-c", "stab-concept", "F-viscous", "F-polar-id", "elliptic", "planform", "aspect", "F-nozzle-c", "isen-concept", "shock-m1", "F-oblique-c", "F-expansion-c", "F-trend"];
-  const part2 = ["p2f-linear", "p2f-shockexp", "p2f-oblique", "p2f-pm", "p2f-stab", "p2f-nozzle", "p2f-rocket", "p2f-pg"];
+  const partI = ["F-linear-c", "F-connect", "F-critical", "F-cpcr", "F-wings-c", "stab-concept", "F-viscous", "F-polar-id", "elliptic", "planform", "aspect", "F-nozzle-c", "F-nozzle-sketch", "isen-concept", "shock-m1", "F-oblique-c", "F-expansion-c", "F-surface-sign", "F-trend"];
+  const part2 = ["p2f-linear", "p2f-shockexp", "p2f-oblique", "p2f-pm", "p2f-nozzle", "p2f-pg", "p2-tunnel", "p2f-rocket", "p2f-stab"];
   const m = AQ.mastery("#mastF", "F", partI.concat(part2));
   const header = `<h3>AAE 33400 · Practice Final Exam</h3>
-    <ol><li>Closed book, closed notes. You may use the equation sheet and the paper isentropic and shock tables (closest entry; do not interpolate), the Prandtl–Meyer table and the θ–β–M chart.</li>
+    <ol><li>Closed book, closed notes. You may use the equation sheet and the paper isentropic and shock tables (closest entry; do not interpolate), the Prandtl–Meyer table and the θ–β–M chart (read angles to the nearest 0.2°).</li>
     <li>Unless stated otherwise the fluid is air, γ = 1.4, R = 287 J/(kg K).</li>
     <li>Part I: 2 points each. Part II: show your work on paper; carry at least 4 significant digits.</li></ol>
     <p style="text-align:center;margin:.3rem 0 0"><i>Relax. Take a deep breath. You are going to do great!</i></p>`;
-  AQ.exam("#examF", { exam: "F", header, partI: { target: 44, ids: partI }, partII: [["p2f-linear"], ["p2f-shockexp", "p2f-shockexp", "p2f-oblique", "p2f-pm"], ["p2f-stab", "p2f-stab", "p2f-nozzle", "p2f-pg", "p2f-rocket"]], onGrade: () => m.render() });
+  AQ.exam("#examF", { exam: "F", header, partI: { target: 44, ids: partI }, partII: [["p2f-linear"], ["p2f-shockexp", "p2f-shockexp", "p2f-oblique", "p2f-pm"], ["p2f-nozzle", "p2f-nozzle", "p2f-pg", "p2f-pg", "p2-tunnel", "p2f-rocket"]], onGrade: () => m.render() });
   AQ.drill("#drillF", { ids: partI.concat(part2), onAnswer: () => m.render() });
 })();
 </script>

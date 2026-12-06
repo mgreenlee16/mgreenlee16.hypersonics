@@ -132,8 +132,9 @@
     const sol = `<p>Write each surface as camber ± thickness: y<sub>c</sub>/c = ${cam === "lin" ? "−δx/c" : cam === "par" ? "4h(x/c)(1 − x/c)" : "0"}, y<sub>t</sub> as given. β = √(M∞² − 1) = ${f(b)}. Local inclinations to the freestream: θ<sub>u</sub> = y<sub>c</sub>′ + y<sub>t</sub>′ − α, θ<sub>l</sub> = α − y<sub>c</sub>′ + y<sub>t</sub>′, and C<sub>p</sub> = 2θ/β on each surface.</p>` +
       steps([["Camber integrals", "Δα = −∫y<sub>c</sub>′dx, K₁ = ∫y<sub>c</sub>′x dx, K₂ = ∫(y<sub>c</sub>′)²dx", `Δα = ${f(Dal)}, K₁ = ${f(K1)}, K₂ = ${f(K2)}`], ["Thickness integral", "K₃ = ∫(y<sub>t</sub>′)²dx", K3],
         ["(a) c<sub>l</sub>", "∫(C<sub>p,l</sub> − C<sub>p,u</sub>)dx = (4/β)(α + Δα)", r.cl], ["(b) c<sub>d</sub>", "(2/β)∫(θ<sub>u</sub>² + θ<sub>l</sub>²)dx = (4/β)(α² − 2α∫y<sub>c</sub>′dx + K₂ + K₃)", r.cd], ["(c) c<sub>m,LE</sub>", "∫(C<sub>p,u</sub> − C<sub>p,l</sub>)x dx = (4/β)(K₁ − α/2)", r.cm]]) +
-      `<p>${cam === "lin" ? "The straight \"camber line\" −δx/c just tilts the chord: the trailing edge is δc below the leading edge, so the airfoil behaves as if at α + δ. Equivalently c<sub>d</sub> = (4/β)[(α + δ)² + K₃]. Careful with equation sheets that write (α + Δα)² + K₂ + K₃: there K₂ must be measured from the line joining the leading and trailing edges (it is zero for a straight camber line), otherwise δ² is counted twice." : "Thickness contributes only to drag; camber and α give lift."}</p>`;
-    return { type: "num", q, pts: 20, parts: [{ label: "(a) c<sub>l</sub>", ans: r.cl, pts: 5, tol: 0.02 }, { label: "(b) c<sub>d</sub>", ans: r.cd, pts: 11, tol: 0.02 }, { label: "(c) c<sub>m,LE</sub>", ans: r.cm, pts: 4, tol: 0.03 }], sol,
+      (cam === "lin" ? `<p><b>About the equation sheet.</b> The course sheet writes c<sub>d</sub> = (4/β)[(α + Δα)² + K₂ + K₃]. With a straight tilted camber line (Δα = δ, K₂ = δ²) that form gives ${f(4 / b * ((al + Dal) ** 2 + K2 + K3))}, which counts δ² twice. Direct integration of C<sub>p</sub>θ over both surfaces gives ${f(r.cd)}, the value above. Sanity check: with no thickness the airfoil is just a flat plate at α + δ, whose drag must be 4(α + δ)²/β, and only the direct result reproduces that. Both values are accepted here; ask your instructor which one the key uses, and show your integration either way.</p>` : "") +
+      `<p>Thickness contributes only to drag; the angle of attack (and any tilt of the camber line, Δα) gives lift. The aerodynamic center is at mid-chord: c<sub>m,ac</sub> = (4/β)(K₁ + Δα/2) = ${f(4 / b * (K1 + Dal / 2))}.</p>`;
+    return { type: "num", q, pts: 20, parts: [{ label: "(a) c<sub>l</sub>", ans: r.cl, pts: 5, tol: 0.02 }, { label: "(b) c<sub>d</sub>", ans: r.cd, pts: 11, tol: 0.02, alt: cam === "lin" ? [4 / b * ((al + Dal) ** 2 + K2 + K3)] : undefined }, { label: "(c) c<sub>m,LE</sub>", ans: r.cm, pts: 4, tol: 0.03 }], sol,
       verify: () => Math.abs(r.cl - 4 * (al + Dal) / b) < 1e-6 && Math.abs(r.cd - 4 / b * (al * al + 2 * al * Dal + K2 + K3)) < 1e-6 && Math.abs(r.cm - 4 / b * (K1 - al / 2)) < 1e-6 };
   });
 
@@ -218,6 +219,28 @@
 
   // ---------- nozzle back-pressure ranges (16 pts) ----------
   reg("p2f-nozzle", { title: "C–D nozzle: design and back-pressure ranges", group: "Nozzles", part: "II" }, () => {
+    const style = R.pick(["design", "design", "plenum", "unchoked"]);
+    if (style === "plenum") {
+      const AR = R.pick([3, 4, 5, 6, 8, 10]), pb = 101.3, p0b = R.pick([1000, 1500, 2000, 3000]);
+      const Msub = I.M_from_A_Astar(AR, G, "sub"), Msup = I.M_from_A_Astar(AR, G, "sup"), p0min = pb * I.p0_p(Msub, G), pd = p0b / I.p0_p(Msup, G), pex = pd * NS(Msup, G).p2_p1;
+      return { type: "num", pts: 16, q: `<p>A converging–diverging nozzle has an area ratio A<sub>e</sub>/A<sub>t</sub> = ${AR} and operates with air (γ = 1.4). (a) If the back pressure is atmospheric, p<sub>b</sub> = ${pb} kPa, what is the minimum plenum pressure at which the throat is choked? (b) If the plenum pressure is p₀ = ${p0b} kPa, what back pressure gives perfectly expanded flow, and what is the exit Mach number? (c) For p₀ = ${p0b} kPa, at what back pressure does a normal shock stand at the exit?</p>`,
+        parts: [{ label: "(a) p₀,min (kPa)", ans: p0min, pts: 5 }, { label: "(b) p<sub>b</sub> (kPa)", ans: pd, pts: 3 }, { label: "(b) M<sub>e</sub>", ans: Msup, pts: 3 }, { label: "(c) p<sub>b</sub> (kPa)", ans: pex, pts: 5 }],
+        sol: steps([["(a)", `throat just sonic with subsonic flow everywhere else: subsonic solution of A/A* = ${AR}`, `M<sub>e</sub> = ${f(Msub)}, p₀/p<sub>e</sub> = ${f(I.p0_p(Msub, G))}`], ["p₀,min", "p<sub>b</sub>(p₀/p)<sub>M<sub>e</sub></sub>", p0min],
+          ["(b) M<sub>e</sub>", `supersonic solution of A/A* = ${AR}`, Msup], ["p<sub>b</sub>", "p₀/(p₀/p)<sub>M<sub>e</sub></sub>", pd], ["(c)", `p<sub>e</sub>(p₂/p₁) at M<sub>e</sub> = ${f(Msup)}: p₂/p₁ = ${f(NS(Msup, G).p2_p1)}`, pex]]) +
+          `<p>Any plenum pressure above ${f(p0min)} kPa chokes the throat; below it the flow is subsonic everywhere and the throat Mach number is less than 1.</p>` };
+    }
+    if (style === "unchoked") {
+      const AR = R.pick([1.5, 2, 2.5, 3]), p0 = R.pick([105, 110, 115, 120]), pb = 101.3, At = R.pick([0.01, 0.02, 0.05]), T0 = R.pick([288, 293, 300]);
+      const Me = I.M_from_p0_p(p0 / pb, G), AeAs = I.A_Astar(Me, G), AtAs = AeAs / AR, Mt = I.M_from_A_Astar(AtAs, G, "sub"), pt = p0 / I.p0_p(Mt, G), Te = T0 / I.T0_T(Me, G), Ve = Me * Math.sqrt(G * Rs * Te);
+      const Msub = I.M_from_A_Astar(AR, G, "sub");
+      if (p0 / pb >= I.p0_p(Msub, G) || Mt >= 0.99) return null;
+      const mdot = (pb * 1000 / (Rs * Te)) * Ve * At * AR;
+      return { type: "num", pts: 16, q: `<p>A converging–diverging nozzle with A<sub>e</sub>/A<sub>t</sub> = ${AR} and throat area ${At} m² is fed from a plenum at p₀ = ${p0} kPa and T₀ = ${T0} K and exhausts to the atmosphere at ${pb} kPa. (a) Show that the flow is not choked. Find (b) the exit Mach number, (c) the Mach number and pressure at the throat, and (d) the mass flow rate.</p>`,
+        parts: [{ label: "(a) p₀,min to choke (kPa)", ans: pb * I.p0_p(Msub, G), pts: 3 }, { label: "(b) M<sub>e</sub>", ans: Me, pts: 3 }, { label: "(c) M<sub>t</sub>", ans: Mt, pts: 4 }, { label: "(c) p<sub>t</sub> (kPa)", ans: pt, pts: 3 }, { label: "(d) ṁ (kg/s)", ans: mdot, pts: 3 }],
+        sol: steps([["(a)", `choking needs p₀ ≥ p<sub>b</sub>(p₀/p) at the subsonic M for A/A* = ${AR} (M = ${f(Msub)})`, `${f(pb * I.p0_p(Msub, G))} kPa > ${p0} kPa: not choked`], ["(b) M<sub>e</sub>", "subsonic exit: p<sub>e</sub> = p<sub>b</sub>, p₀/p<sub>e</sub> = " + f(p0 / pb), Me],
+          ["A<sub>e</sub>/A*", "isentropic table at M<sub>e</sub> (A* is now a fictitious area smaller than A<sub>t</sub>)", AeAs], ["A<sub>t</sub>/A*", "(A<sub>e</sub>/A*)/(A<sub>e</sub>/A<sub>t</sub>)", AtAs], ["(c) M<sub>t</sub>", "subsonic solution of A<sub>t</sub>/A*", Mt], ["p<sub>t</sub>", "p₀/(p₀/p)<sub>M<sub>t</sub></sub>", pt],
+          ["(d) ṁ", `ρ<sub>e</sub>V<sub>e</sub>A<sub>e</sub>: T<sub>e</sub> = ${f(Te)} K, V<sub>e</sub> = ${f(Ve)} m/s`, mdot]]) };
+    }
     const p0 = R.pick([500, 600, 700, 800, 1000]), T0c = R.pick([20, 25, 40, 60]), T0 = T0c + 273.15, Me = R.pick([1.8, 2, 2.2, 2.4, 2.5, 2.7, 3]), At = R.pick([0.01, 0.02, 0.05, 0.08]);
     const AR = I.A_Astar(Me, G), Ae = At * AR, mdot = p0 * 1000 * At * Math.sqrt(G / (Rs * T0)) * Math.pow(2 / 2.4, 3), pd = p0 / I.p0_p(Me, G), Msub = I.M_from_A_Astar(AR, G, "sub"), psub = p0 / I.p0_p(Msub, G), pex = pd * NS(Me, G).p2_p1;
     const Te = T0 / I.T0_T(Me, G), Ve = Me * Math.sqrt(G * Rs * Te);
@@ -242,6 +265,14 @@
 
   // ---------- compressibility corrections (16 pts) ----------
   reg("p2f-pg", { title: "Compressibility corrections and critical Mach", group: "Compressibility", part: "II" }, () => {
+    if (R.rnd() < 0.45) {
+      const M1 = R.pick([0.1, 0.15, 0.2]), M2 = R.pick([0.5, 0.6, 0.65, 0.7]), a0 = -R.pick([1, 1.5, 2, 2.5]), al = R.pick([2, 3, 4, 5]), cm0 = -R.pick([0.02, 0.03, 0.04, 0.05]);
+      const cl0 = 2 * Math.PI * (al - a0) * D, b1 = Math.sqrt(1 - M1 * M1), b2 = Math.sqrt(1 - M2 * M2), cl1 = cl0 / b1, cl2 = cl0 / b2, slope2 = 2 * Math.PI * D / b2;
+      return { type: "num", pts: 16, q: `<p>A thin cambered airfoil with α<sub>L=0</sub> = ${a0}° and c<sub>m,c/4</sub> = ${cm0} (incompressible values) is tested in a low-speed wind tunnel at M = ${M1}. (a) What lift coefficient does thin-airfoil theory predict at α = ${al}° in incompressible flow, and (b) what would the tunnel measure at M = ${M1}? (c) Approximate c<sub>l</sub> and c<sub>m,c/4</sub> for the same airfoil at α = ${al}° and M∞ = ${M2}, and (d) its lift slope (per degree) at M∞ = ${M2}.</p>`,
+        parts: [{ label: "(a) c<sub>l,0</sub>", ans: cl0, pts: 3 }, { label: "(b) c<sub>l</sub> at M = " + M1, ans: cl1, pts: 3 }, { label: "(c) c<sub>l</sub> at M = " + M2, ans: cl2, pts: 4 }, { label: "(c) c<sub>m,c/4</sub>", ans: cm0 / b2, pts: 3 }, { label: "(d) dc<sub>l</sub>/dα (per deg)", ans: slope2, pts: 3 }],
+        sol: steps([["(a) c<sub>l,0</sub>", "2π(α − α<sub>L=0</sub>), angles in radians", cl0], ["(b)", "c<sub>l,0</sub>/√(1 − M²) (barely different from (a))", cl1], ["(c) c<sub>l</sub>", "c<sub>l,0</sub>/√(1 − M∞²), or rescale the measured value by √(1 − M₁²)/√(1 − M₂²)", cl2], ["(c) c<sub>m,c/4</sub>", "c<sub>m,0</sub>/√(1 − M∞²)", cm0 / b2], ["(d) slope", "2π/√(1 − M∞²), per degree", slope2]]) +
+          `<p>Prandtl–Glauert does not change α<sub>L=0</sub> or the aerodynamic center (the quarter chord); it only scales the coefficients. A common slip is using α + α<sub>L=0</sub> instead of α − α<sub>L=0</sub>.</p>` };
+    }
     const Cp0 = -R.pick([0.35, 0.45, 0.5, 0.55, 0.6, 0.7, 0.8]), M = R.pick([0.5, 0.55, 0.6, 0.65, 0.7]), M1 = R.pick([0.2, 0.3, 0.4]), a1 = R.pick([0.1, 0.105, 0.11, 0.12]), b = Math.sqrt(1 - M * M);
     const pg = Cp0 / b, kt = Cp0 / (b + M * M / (1 + b) * Cp0 / 2), la = Cp0 / (b + M * M * (1 + 0.2 * M * M) / (2 * b) * Cp0);
     const cr = 2 / (G * M * M) * (Math.pow((2 + 0.4 * M * M) / 2.4, 3.5) - 1), slope = a1 * Math.sqrt(1 - M1 * M1) / b;
@@ -265,6 +296,55 @@
       sol: steps([["Wing slope", "a<sub>w</sub> = 2π/(1 + 2/AR<sub>w</sub>)", aw], ["Tail slope", "a<sub>t</sub> = 2π/(1 + 2/AR<sub>t</sub>)", at], ["dε/dα", "from the given downwash", de], ["C<sub>Lα</sub>", "a<sub>w</sub> + (S<sub>t</sub>/S<sub>w</sub>)a<sub>t</sub>(1 − dε/dα)", CLa], ["(a) α<sub>a</sub>", "C<sub>L</sub>/C<sub>Lα</sub> (α<sub>a</sub> from the airplane's zero-lift line)", aa / D],
         ["x̄<sub>cg</sub>, V<sub>H</sub>", "x<sub>cg</sub>/c̄; (S<sub>t</sub>/S<sub>w</sub>)(ℓ<sub>t</sub>/c̄)", `${f(xcg)}, ${f(VH)}`], ["C<sub>Mα</sub>", "C<sub>Lα</sub>(x̄<sub>cg</sub> − x̄<sub>ac</sub>) − V<sub>H</sub>a<sub>t</sub>(1 − dε/dα)", CMa], ["(b) C<sub>M,cg</sub>", "C<sub>M0</sub> + C<sub>Mα</sub>α<sub>a</sub>", CM], ["(c) SM", "−C<sub>Mα</sub>/C<sub>Lα</sub>", -CMa / CLa]]) +
         `<p>ε₀ does not enter: it is already inside C<sub>M0</sub>, and C<sub>L</sub> = C<sub>Lα</sub>α<sub>a</sub> because α<sub>a</sub> is measured from the airplane's zero-lift line. ${CM > 0.001 ? "C<sub>M,cg</sub> > 0: the airplane is not trimmed here (nose-up moment); it would pitch up toward the trim C<sub>L</sub>." : CM < -0.001 ? "C<sub>M,cg</sub> < 0: nose-down moment; the trim C<sub>L</sub> is lower." : ""}</p>` };
+  });
+
+
+  // ---------- review-slide topics: connect ideas across the course ----------
+  reg("F-connect", { title: "Connecting ideas across the course", group: "Supersonic airfoils", part: "I" }, bank([
+    { q: "According to thin-airfoil theory, the aerodynamic center of an airfoil is at…", a: "the quarter chord in subsonic flow and the mid-chord in supersonic flow", w: ["the quarter chord in both subsonic and supersonic flow", "the mid-chord in both", "the leading edge in supersonic flow"], why: "Subsonic thin-airfoil theory gives c_m,c/4 independent of α; supersonic linear theory gives c_m,LE = (4/β)(K₁ − α/2), so moments about x = c/2 do not depend on α: x_ac/c = 1/2." },
+    { q: "The center of pressure is…", a: "the point where the resultant aerodynamic force acts (zero moment); it moves with α for a cambered airfoil", w: ["the point about which the moment does not change with α", "always at the quarter chord", "the point of minimum pressure"], why: "The aerodynamic center is the point where the moment is independent of α. The center of pressure is where the moment is zero; for a cambered airfoil it moves as α changes (and runs off to infinity as c_l → 0)." },
+    { q: "Increasing an airfoil's thickness (thin-airfoil theory) changes its lift…", a: "in neither subsonic nor supersonic flow; it adds wave drag only in supersonic flow", w: ["in subsonic flow only", "in supersonic flow only", "in both, increasing c_l"], why: "In both linear theories thickness gives symmetric pressure changes that cancel in the lift. Subsonic inviscid flow has no drag (d'Alembert), while supersonic flow has a thickness wave drag (4/β)K₃. Real subsonic airfoils see thickness mainly through viscous effects and c_l,max." },
+    { q: "Compared with a mostly turbulent boundary layer, keeping laminar flow over much of an airfoil…", a: "lowers skin-friction drag but makes separation (and stall) more likely", w: ["raises skin-friction drag and delays separation", "has no effect on drag", "lowers both skin friction and the risk of separation"], why: "Laminar layers have lower wall shear but less near-wall momentum, so they separate more easily in adverse gradients (pressure drag, laminar bubbles, earlier stall). Transition shows up on a τ_w plot as a sudden rise in shear stress." },
+    { q: "Increasing a wing's aspect ratio in incompressible flow…", a: "increases the lift slope and decreases the induced drag at a given C_L", w: ["decreases the lift slope and increases induced drag", "does not change the lift slope", "increases induced drag but raises C_L,max"], why: "a = a₀/(1 + a₀/(πeAR)) rises toward a₀, and C_Di = C_L²/(πeAR) falls as AR grows." },
+    { q: "For a flight vehicle to be in (longitudinal) equilibrium,…", a: "the sum of the forces and the moment about the CG must both be zero (C_M,cg = 0, lift = weight, thrust = drag)", w: ["only lift must equal weight", "the static margin must be positive", "C_Mα must be zero"], why: "Equilibrium (trim) means no net force and no net moment. Stability is a separate question: whether a disturbance produces a restoring moment (C_Mα < 0)." },
+    { q: "Compared with the clean airfoil, deflecting a leading-edge slat…", a: "extends the lift curve to a higher stall angle and c_l,max with little change at low α", w: ["shifts the whole lift curve up with the same stall angle", "reduces c_l,max", "makes α_L=0 more negative"], why: "Slats delay leading-edge separation. A trailing-edge flap instead adds camber: the lift curve shifts up and left (α_L=0 more negative) and stalls at a slightly lower α." },
+    { q: "Which theory would you use for a thin airfoil at M∞ = 2.5 if you need accurate pressures on the faces of a diamond airfoil at α = 8°?", a: "shock-expansion theory (oblique shocks and Prandtl–Meyer expansions)", w: ["the Prandtl–Glauert rule", "thin-airfoil theory with c_l = 2πα", "Newtonian theory"], why: "Shock-expansion theory is exact for inviscid flow with attached shocks; linear theory is its small-angle approximation, and Newtonian theory is for hypersonic flow (not on the final)." },
+  ]));
+
+  // which faces must be above / below freestream pressure? (linear-theory sign of the net turning angle)
+  reg("F-surface-sign", { title: "Which surfaces are above or below p∞?", group: "Oblique shocks and expansions", part: "I", maxPer: 1 }, () => {
+    const shapes = [
+      { n: "a symmetric hexagonal airfoil: front and rear wedges of half-angle ε on both surfaces, with flat sections parallel to the chord in between", f: [["upper front", [-1, 1, 0]], ["upper middle (flat)", [-1, 0, 0]], ["upper rear", [-1, -1, 0]], ["lower front", [1, 1, 0]], ["lower middle (flat)", [1, 0, 0]], ["lower rear", [1, -1, 0]]] },
+      { n: "a trapezoidal airfoil with a flat lower surface; its upper surface has a front face at ε to the chord, a flat top, and a rear face at ε", f: [["upper front", [-1, 1, 0]], ["upper top (flat)", [-1, 0, 0]], ["upper rear", [-1, -1, 0]], ["lower (flat)", [1, 0, 0]]] },
+      { n: "a hexagonal airfoil whose front wedges have half-angle ε but whose rear wedges have a different half-angle ε₂ (no relation to α given)", f: [["upper front", [-1, 1, 0]], ["upper middle (flat)", [-1, 0, 0]], ["upper rear", [-1, 0, -1]], ["lower front", [1, 1, 0]], ["lower middle (flat)", [1, 0, 0]], ["lower rear", [1, 0, -1]]] },
+      { n: "a symmetric diamond airfoil of half-angle ε", f: [["upper front", [-1, 1, 0]], ["upper rear", [-1, -1, 0]], ["lower front", [1, 1, 0]], ["lower rear", [1, -1, 0]]] },
+    ];
+    const sh = R.pick(shapes);
+    // sign of k_a α + k_e ε + k_2 ε₂ for all α > ε > 0, ε₂ > 0
+    const sign = k => { let pos = false, neg = false; for (let i = 0; i < 400; i++) { const e = Math.random() * 0.2, a = e + Math.random() * 0.2 + 1e-4, e2 = Math.random() * 0.4; const v = k[0] * a + k[1] * e + k[2] * e2; if (v > 1e-9) pos = true; if (v < -1e-9) neg = true; } return pos && neg ? 2 : pos ? 0 : 1; };
+    const answers = sh.f.map(x => sign(x[1]));
+    const net = k => [k[0] ? (k[0] > 0 ? "α" : "−α") : "", k[1] ? (k[1] > 0 ? "+ ε" : "− ε") : "", k[2] ? "− ε₂" : ""].filter(Boolean).join(" ").replace(/^\+ /, "");
+    return { type: "table", pts: 2 * sh.f.length / 2, q: `<p>Consider ${sh.n}, in a supersonic stream at angle of attack α &gt; ε. For each surface, is the pressure above the freestream pressure, below it, or can't you tell without numbers?</p>`, rows: sh.f.map(x => x[0]), cols: ["Above p∞", "Below p∞", "Can't tell"], answers,
+      sol: `<p>The pressure on a face is set by the net angle through which the flow has been turned into itself to reach that face (to first order, C<sub>p</sub> = 2θ<sub>net</sub>/β): positive means compression (above p∞), negative means expansion (below). With α &gt; ε, the upper front face is turned away from the flow, so even the leading edge of the upper surface expands.</p>${steps(sh.f.map((x, i) => [x[0], `θ<sub>net</sub> = ${net(x[1])}`, ["above p∞", "below p∞", "can't tell (depends on ε₂ vs α)"][answers[i]]]))}` };
+  });
+
+  // match p(x) sketches to nozzle regimes
+  reg("F-nozzle-sketch", { title: "Match nozzle pressure distributions", group: "Nozzles", part: "I", maxPer: 1 }, () => {
+    const Ae = 2.5, Ai = 3, A = x => (x < 0 ? 1 + (Ai - 1) * x * x : 1 + (Ae - 1) * x * x), pr = M => 1 / I.p0_p(M, G), Msub = r => I.M_from_A_Astar(r, G, "sub"), Msup = r => I.M_from_A_Astar(r, G, "sup");
+    const xs = Array.from({ length: 61 }, (_, i) => -1 + i / 30), p1 = pr(Msub(Ae)), p3 = pr(Msup(Ae)), p2 = p3 * NS(Msup(Ae), G).p2_p1;
+    const prof = pb => {
+      if (pb >= p1) { const Me = I.M_from_p0_p(1 / pb, G), As = Ae / I.A_Astar(Me, G); return xs.map(x => pr(Msub(A(x) / As))); }
+      if (pb >= p2) { const pe = a => { const s = NS(Msup(a), G); return s.p02_p01 * pr(Msub(Ae * s.p02_p01)); }; const As = GD.bisect(a => pe(a) - pb, 1 + 1e-9, Ae, 1e-9), s = NS(Msup(As), G), xsh = Math.sqrt((As - 1) / (Ae - 1));
+        return xs.map(x => (x <= 0 ? pr(Msub(A(x))) : x < xsh ? pr(Msup(A(x))) : s.p02_p01 * pr(Msub(A(x) * s.p02_p01)))); }
+      return xs.map(x => (x <= 0 ? pr(Msub(A(x))) : pr(Msup(A(x)))));
+    };
+    const cases = [["Subsonic everywhere (not choked)", (1 + p1) / 2], ["Choked, subsonic exit", p1], ["Normal shock inside the nozzle", (p1 + p2) / 2], ["Normal shock at the exit", p2], ["Overexpanded", (p2 + p3) / 2], ["Underexpanded", p3 / 2]];
+    const pickC = R.sample(cases, 4), order = R.shuffle([0, 1, 2, 3]), labels = ["A", "B", "C", "D"];
+    const svg = (pb, lab) => { const pts = prof(pb), W = 150, H = 100, X = x => 10 + (x + 1) / 2 * 130, Y = v => 88 - v * 78;
+      return `<figure style="display:inline-block;margin:.2rem"><svg viewBox="0 0 ${W} ${H}" class="aq-svg" style="width:150px"><line x1="10" x2="140" y1="88" y2="88" stroke="var(--muted)"/><line x1="${X(0)}" x2="${X(0)}" y1="6" y2="88" stroke="var(--muted)" stroke-dasharray="2 3"/><path d="${pts.map((v, i) => `${i ? "L" : "M"}${X(xs[i]).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ")}" fill="none" stroke="var(--accent)" stroke-width="2"/><line x1="128" x2="148" y1="${Y(pb)}" y2="${Y(pb)}" stroke="var(--hot)" stroke-width="2"/><text x="12" y="14" font-size="11">${lab}</text></svg></figure>`; };
+    const figs = order.map((k, j) => svg(pickC[k][1], labels[j])).join("");
+    return { type: "match", pts: 4, q: `<p>Each sketch shows p/p₀ along a converging–diverging nozzle (throat at the dotted line) with the back pressure p<sub>b</sub> marked in red at the right. Match each flow regime to its sketch.</p><div>${figs}</div>`, items: pickC.map(c => c[0]), options: labels, answers: [0, 1, 2, 3].map(k => order.indexOf(k)),
+      sol: `<p>Subsonic, unchoked: the pressure dips at the throat and recovers to p<sub>b</sub>. Choked with subsonic exit: the throat just reaches p* = 0.528p₀, then recovers. Shock inside: supersonic expansion, a sudden jump, then subsonic recovery to p<sub>b</sub>. Shock at the exit: full supersonic expansion inside, with p<sub>b</sub> well above p<sub>e</sub>. Overexpanded: full expansion inside, p<sub>e</sub> &lt; p<sub>b</sub> but p<sub>b</sub> below the exit-shock value. Underexpanded: full expansion, p<sub>e</sub> &gt; p<sub>b</sub>.</p>` };
   });
 
   // a plot-identification question: C_Di vs C_L lines
