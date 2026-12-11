@@ -23,6 +23,7 @@
     <li><a href="#worked">Worked exam-style problems</a></li>
     <li><a href="#exam">Practice exam generator</a></li>
     <li><a href="#drill">Topic drill</a></li>
+    <li><a href="#mcq">Cumulative multiple choice (Exam 1 and 2 style)</a></li>
     <li><a href="#progress">Your progress</a></li>
     <li><a href="#study">How to study for it</a></li>
   </ol></nav>
@@ -169,6 +170,13 @@
 </div>
 <div id="drillF"></div>
 
+<div class="prose">
+  <h2 id="mcq"><span class="sec">Part 9b</span>Cumulative multiple choice: Exam 1 and Exam 2 style</h2>
+  <p>Part I of the final covers the whole course, in the same style as the first two midterms: thin-airfoil theory, reading XFLR5/FLOW5 wall-shear and C<sub>p</sub> plots, stall and high-lift devices, induced-angle and load-distribution plots, delta wings, what changes C<sub>M0</sub> and V<sub>H</sub>, and compressible-flow curves. This drill serves only those question types (the full practice exams above mix them in too).</p>
+  <div class="note"><b>Easy to miss</b>For a cambered airfoil the center of pressure is behind c/4 and moves <i>toward</i> c/4 (never ahead of it) as c<sub>l</sub> grows. Downwash <i>decreases</i> the effective angle and tilts the lift back (induced drag). On a τ<sub>w</sub> plot the laminar region ends at the laminar separation point, and the sharp rise back through zero is the turbulent reattachment. Increasing i<sub>w</sub> <i>increases</i> C<sub>M0</sub> (the CG has no effect on C<sub>M0</sub>). A longer wingspan at fixed wing area <i>increases</i> V<sub>H</sub> (smaller c̄), while a longer wing chord at fixed span decreases it.</div>
+</div>
+<div id="drillMCQ"></div>
+
 <div class="prose"><h2 id="progress"><span class="sec">Part 10</span>Your progress</h2><p>Average credit on your last attempts of each final-exam topic.</p></div>
 <div id="mastF"></div>
 
@@ -189,6 +197,7 @@
 <script src="../assets/js/aae334/gen-exam2.js"></script>
 <script src="../assets/js/aae334/gen-lessons.js"></script>
 <script src="../assets/js/aae334/gen-final.js"></script>
+<script src="../assets/js/aae334/gen-mcq.js"></script>
 <script>
 (function () {
   document.querySelectorAll(".checklist.ck").forEach(ul => {
@@ -209,7 +218,8 @@
     };
     show();
   });
-  const partI = ["F-linear-c", "F-connect", "F-critical", "F-cpcr", "F-wings-c", "stab-concept", "F-viscous", "F-polar-id", "elliptic", "planform", "aspect", "F-nozzle-c", "F-nozzle-sketch", "isen-concept", "shock-m1", "F-oblique-c", "F-expansion-c", "F-surface-sign", "F-trend"];
+  const mcq1 = ["E1-thin", "E1-tau", "E1-cp", "E1-re", "E1-polar", "F-viscous"], mcq2 = ["E2-alphai", "E2-span-e", "E2-cl0load", "E2-delta-cp", "E2-more", "E2-cm0-table", "E2-vh", "E2-isen-curves", "F-polar-id", "elliptic", "planform", "aspect", "stab-concept", "isen-concept", "shock-m1"];
+  const partI = ["E1-thin", "E1-tau", "E1-cp", "E1-re", "E1-polar", "F-viscous", "E2-alphai", "E2-span-e", "E2-cl0load", "E2-delta-cp", "F-wings-c", "F-polar-id", "elliptic", "planform", "aspect", "E2-cm0-table", "E2-vh", "stab-concept", "E2-more", "E2-isen-curves", "isen-concept", "shock-m1", "F-nozzle-c", "F-nozzle-sketch", "F-oblique-c", "F-expansion-c", "F-surface-sign", "F-trend", "F-critical", "F-cpcr", "F-linear-c", "F-connect"];
   const part2 = ["p2f-linear", "p2f-shockexp", "p2f-oblique", "p2f-pm", "p2f-nozzle", "p2f-pg", "p2-tunnel", "p2f-rocket", "p2f-stab"];
   const m = AQ.mastery("#mastF", "F", partI.concat(part2));
   const header = `<h3>AAE 33400 · Practice Final Exam</h3>
@@ -219,6 +229,7 @@
     <p style="text-align:center;margin:.3rem 0 0"><i>Relax. Take a deep breath. You are going to do great!</i></p>`;
   AQ.exam("#examF", { exam: "F", header, partI: { target: 44, ids: partI }, partII: [["p2f-linear"], ["p2f-shockexp", "p2f-shockexp", "p2f-oblique", "p2f-pm"], ["p2f-nozzle", "p2f-nozzle", "p2f-pg", "p2f-pg", "p2-tunnel", "p2f-rocket"]], onGrade: () => m.render() });
   AQ.drill("#drillF", { ids: partI.concat(part2), onAnswer: () => m.render() });
+  AQ.drill("#drillMCQ", { ids: mcq1.concat(mcq2), title: "Exam 1 and Exam 2 style questions", onAnswer: () => m.render() });
 })();
 </script>
 </body>
