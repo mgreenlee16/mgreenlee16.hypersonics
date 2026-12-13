@@ -59,6 +59,19 @@ check("elliptic lift slope, AR 8, a0 = 2π: a/a0", H.finiteSlope(2 * Math.PI, 8)
   check("HW12 P1 parabolic: c_d = (4/β)(α² + (4/3)(t/c)²)", p.cd, 4 / b2 * ((3 * D) ** 2 + 4 / 3 * 0.0025), 1e-4);
   check("HW12 P1 parabolic: c_m,LE = −2α/β", p.cm, -2 * 3 * D / b2, 1e-4); }
 
+// ---------- Fall 2025 final key (linear theory uses the equation-sheet c_d; shock-expansion bent airfoil) ----------
+{ const D = Math.PI / 180, b = Math.sqrt(2.1 * 2.1 - 1), a = 3 * D, n = 20000; let Da = 0, K2 = 0, K3 = 0;
+  const yu = x => (x < 0.5 ? 0.4 * (1 - 2 * x) : -0.3), yl = () => -0.05;
+  for (let i = 0; i < n; i++) { const x = (i + 0.5) / n, c = (yu(x) + yl(x)) / 2, t = (yu(x) - yl(x)) / 2; Da -= c / n; K2 += c * c / n; K3 += t * t / n; }
+  check("F2025 linear: K2", K2, 0.01979, 0.002); check("F2025 linear: K3", K3, 0.01729, 0.002);
+  check("F2025 linear: c_l", 4 * (a + Da) / b, 0.2217, 0.002);
+  check("F2025 linear: c_d (equation-sheet form, as in the key)", 4 / b * ((a + Da) ** 2 + K2 + K3), 0.1030, 0.002);
+  const M = 2.2, tu = 12 * D, tl = 4 * D, al = 4 * D, cp = p => 2 / (1.4 * M * M) * (p - 1);
+  const s1 = GD.turn(M, tu - al, 1.4), s2 = GD.turn(s1.M, -2 * tu, 1.4), s3 = GD.turn(M, al - tl, 1.4), s4 = GD.turn(s3.M, 2 * tl, 1.4);
+  const c = [s1.p_ratio, s1.p_ratio * s2.p_ratio, s3.p_ratio, s3.p_ratio * s4.p_ratio].map(cp), cn = 0.5 * (-c[0] - c[1] + c[2] + c[3]), ca = 0.5 * ((c[0] - c[1]) * Math.tan(tu) + (c[3] - c[2]) * Math.tan(tl));
+  check("F2025 shock-expansion: c_p2 (key -0.192 with table values)", c[1], -0.192, 0.03);
+  check("F2025 shock-expansion: c_l (key 0.0949 with table values)", cn * Math.cos(al) - ca * Math.sin(al), 0.0949, 0.02); }
+
 // every generator: builds, has finite answers, and passes its own verify()
 for (const id of AQ.ORDER) {
   let bad = 0, made = 0, ver = 0;

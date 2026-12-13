@@ -114,33 +114,48 @@
     }
     return { cl: cl * h, cd: cd * h, cm: cm * h, b };
   }
+  const integ = (fn, n = 4000) => { let t = 0; for (let i = 0; i < n; i++) t += fn((i + 0.5) / n); return t / n; };
   reg("p2f-linear", { title: "Linearized supersonic airfoil", group: "Supersonic airfoils", part: "II" }, () => {
-    const M = R.pick([1.8, 2, 2.2, 2.5, 3, 3.5]), b = bta(M);
-    const th = R.pick(["par", "dia", "par"]), cam = R.pick(["lin", "par", "none", "lin"]);
-    const A = R.pick([0.06, 0.08, 0.1, 0.12]), tdia = R.pick([0.04, 0.05, 0.06]), del = R.pick([0.01, 0.015, 0.02, 0.03]), hc = R.pick([0.01, 0.02, 0.03]), al = R.pick([0, 0, 1, 2, 3]) * D;
-    const dyt = th === "par" ? x => A * (1 - 2 * x) : x => (x < 0.5 ? tdia : -tdia);
-    const dyc = cam === "lin" ? () => -del : cam === "par" ? x => 4 * hc * (1 - 2 * x) : () => 0;
-    const r = linearAirfoil(x => dyc(x) + dyt(x), x => dyc(x) - dyt(x), M, al);
-    const tS = th === "par" ? "A\\,\\tfrac xc\\left(1 - \\tfrac xc\\right)" : "y_t";
-    const camTxt = cam === "lin" ? "- \\delta\\,\\tfrac xc" : cam === "par" ? "+ 4h\\,\\tfrac xc\\left(1 - \\tfrac xc\\right)" : "";
-    const ytLine = th === "dia" ? `$$y_t = \\begin{cases} (t/c)\\,x/c & x \\le c/2\\\\ (t/c)\\,(1 - x/c) & x > c/2 \\end{cases}$$` : "";
-    const vals = [th === "par" ? `A = ${A}` : `t/c = ${tdia} (a symmetric double wedge with its maximum thickness t at mid-chord)`, cam === "lin" ? `δ = ${del}` : cam === "par" ? `h = ${hc}` : null].filter(Boolean).join(", ");
-    const K3 = th === "par" ? A * A / 3 : tdia * tdia, Dal = cam === "lin" ? del : 0, K1 = cam === "lin" ? -del / 2 : cam === "par" ? -2 * hc / 3 : 0, K2 = cam === "lin" ? del * del : cam === "par" ? 16 * hc * hc / 3 : 0;
-    const q = `<p>A two-dimensional airfoil is in a supersonic stream at M∞ = ${M}. Its upper and lower surfaces are</p>
+    const M = R.pick([1.8, 2, 2.1, 2.2, 2.5, 3]), b = bta(M), al = R.pick([0, 1, 2, 3, 4]) * D;
+    const style = R.pick(["sym", "sym", "piece", "piece"]);
+    let dyu, dyl, q;
+    if (style === "piece") {
+      // upper: parabola to a peak H at mid-chord, then a straight line to the trailing edge; lower: straight line −δx
+      const H = R.pick([0.06, 0.08, 0.1, 0.12]), del = R.pick([0.02, 0.03, 0.04, 0.05]), k = 4 * H, m2 = (-del - H) / 0.5;
+      dyu = x => (x < 0.5 ? k * (1 - 2 * x) : m2); dyl = () => -del;
+      q = `<p>An airfoil has the upper surface</p>
+      $$\\frac{y_u}{c} = \\begin{cases} ${f(k, 3)}\\,\\frac xc\\left(1 - \\frac xc\\right) & 0 \\le \\frac xc < 0.5\\\\ ${f(H, 3)} ${m2 < 0 ? "-" : "+"} ${f(Math.abs(m2), 3)}\\left(\\frac xc - \\frac12\\right) & 0.5 \\le \\frac xc \\le 1 \\end{cases}$$
+      <p>and the lower surface y<sub>l</sub>/c = −${del}(x/c). It is at α = ${f(al / D, 2)}° in a supersonic stream with M∞ = ${M}. Using supersonic linear theory, find (a) the sectional lift coefficient, (b) the sectional drag coefficient and (c) the moment coefficient about the leading edge.</p>`;
+    } else {
+      const th = R.pick(["par", "dia"]), cam = R.pick(["lin", "par", "none", "lin"]);
+      const A = R.pick([0.06, 0.08, 0.1, 0.12]), tdia = R.pick([0.04, 0.05, 0.06]), del = R.pick([0.01, 0.015, 0.02, 0.03]), hc = R.pick([0.01, 0.02, 0.03]);
+      const dyt = th === "par" ? x => A * (1 - 2 * x) : x => (x < 0.5 ? tdia : -tdia);
+      const dyc = cam === "lin" ? () => -del : cam === "par" ? x => 4 * hc * (1 - 2 * x) : () => 0;
+      dyu = x => dyc(x) + dyt(x); dyl = x => dyc(x) - dyt(x);
+      const tS = th === "par" ? "A\\,\\tfrac xc\\left(1 - \\tfrac xc\\right)" : "y_t";
+      const camTxt = cam === "lin" ? "- \\delta\\,\\tfrac xc" : cam === "par" ? "+ 4h\\,\\tfrac xc\\left(1 - \\tfrac xc\\right)" : "";
+      const ytLine = th === "dia" ? `$$y_t = \\begin{cases} (t/c)\\,x/c & x \\le c/2\\\\ (t/c)\\,(1 - x/c) & x > c/2 \\end{cases}$$` : "";
+      const vals = [th === "par" ? `A = ${A}` : `t/c = ${tdia} (a symmetric double wedge with its maximum thickness t at mid-chord)`, cam === "lin" ? `δ = ${del}` : cam === "par" ? `h = ${hc}` : null].filter(Boolean).join(", ");
+      q = `<p>A two-dimensional airfoil is in a supersonic stream at M∞ = ${M}. Its upper and lower surfaces are</p>
       $$\\frac{y_u}{c} = ${tS} ${camTxt},\\qquad \\frac{y_l}{c} = -${tS} ${camTxt}$$${ytLine}
       <p>with ${vals}, where x is measured along the chord from the leading edge. The angle of attack is α = ${f(al / D, 2)}°. Use supersonic linear airfoil theory to find (a) the lift coefficient, (b) the drag coefficient and (c) the moment coefficient about the leading edge.</p>`;
-    const sol = `<p>Write each surface as camber ± thickness: y<sub>c</sub>/c = ${cam === "lin" ? "−δx/c" : cam === "par" ? "4h(x/c)(1 − x/c)" : "0"}, y<sub>t</sub> as given. β = √(M∞² − 1) = ${f(b)}. Local inclinations to the freestream: θ<sub>u</sub> = y<sub>c</sub>′ + y<sub>t</sub>′ − α, θ<sub>l</sub> = α − y<sub>c</sub>′ + y<sub>t</sub>′, and C<sub>p</sub> = 2θ/β on each surface.</p>` +
-      steps([["Camber integrals", "Δα = −∫y<sub>c</sub>′dx, K₁ = ∫y<sub>c</sub>′x dx, K₂ = ∫(y<sub>c</sub>′)²dx", `Δα = ${f(Dal)}, K₁ = ${f(K1)}, K₂ = ${f(K2)}`], ["Thickness integral", "K₃ = ∫(y<sub>t</sub>′)²dx", K3],
-        ["(a) c<sub>l</sub>", "∫(C<sub>p,l</sub> − C<sub>p,u</sub>)dx = (4/β)(α + Δα)", r.cl], ["(b) c<sub>d</sub>", "(2/β)∫(θ<sub>u</sub>² + θ<sub>l</sub>²)dx = (4/β)(α² − 2α∫y<sub>c</sub>′dx + K₂ + K₃)", r.cd], ["(c) c<sub>m,LE</sub>", "∫(C<sub>p,u</sub> − C<sub>p,l</sub>)x dx = (4/β)(K₁ − α/2)", r.cm]]) +
-      (cam === "lin" ? `<p><b>About the equation sheet.</b> The course sheet writes c<sub>d</sub> = (4/β)[(α + Δα)² + K₂ + K₃]. With a straight tilted camber line (Δα = δ, K₂ = δ²) that form gives ${f(4 / b * ((al + Dal) ** 2 + K2 + K3))}, which counts δ² twice. Direct integration of C<sub>p</sub>θ over both surfaces gives ${f(r.cd)}, the value above. Sanity check: with no thickness the airfoil is just a flat plate at α + δ, whose drag must be 4(α + δ)²/β, and only the direct result reproduces that. Both values are accepted here; ask your instructor which one the key uses, and show your integration either way.</p>` : "") +
-      `<p>Thickness contributes only to drag; the angle of attack (and any tilt of the camber line, Δα) gives lift. The aerodynamic center is at mid-chord: c<sub>m,ac</sub> = (4/β)(K₁ + Δα/2) = ${f(4 / b * (K1 + Dal / 2))}.</p>`;
-    return { type: "num", q, pts: 20, parts: [{ label: "(a) c<sub>l</sub>", ans: r.cl, pts: 5, tol: 0.02 }, { label: "(b) c<sub>d</sub>", ans: r.cd, pts: 11, tol: 0.02, alt: cam === "lin" ? [4 / b * ((al + Dal) ** 2 + K2 + K3)] : undefined }, { label: "(c) c<sub>m,LE</sub>", ans: r.cm, pts: 4, tol: 0.03 }], sol,
-      verify: () => Math.abs(r.cl - 4 * (al + Dal) / b) < 1e-6 && Math.abs(r.cd - 4 / b * (al * al + 2 * al * Dal + K2 + K3)) < 1e-6 && Math.abs(r.cm - 4 / b * (K1 - al / 2)) < 1e-6 };
+    }
+    const dyc = x => (dyu(x) + dyl(x)) / 2, dyt = x => (dyu(x) - dyl(x)) / 2;
+    const Dal = -integ(dyc), K1 = integ(x => dyc(x) * x), K2 = integ(x => dyc(x) ** 2), K3 = integ(x => dyt(x) ** 2);
+    const cl = 4 * (al + Dal) / b, cdSheet = 4 / b * ((al + Dal) ** 2 + K2 + K3), cm = 4 / b * (K1 - al / 2), r = linearAirfoil(dyu, dyl, M, al);
+    const tilted = Math.abs(Dal) > 1e-9;
+    const sol = `<p>Split into camber and thickness: y<sub>c</sub> = (y<sub>u</sub> + y<sub>l</sub>)/2 and y<sub>t</sub> = (y<sub>u</sub> − y<sub>l</sub>)/2, so dy<sub>c</sub>/dx = (y<sub>u</sub>′ + y<sub>l</sub>′)/2 and dy<sub>t</sub>/dx = (y<sub>u</sub>′ − y<sub>l</sub>′)/2 on each piece. β = √(M∞² − 1) = ${f(b)}, α = ${f(al, 4)} rad.</p>` +
+      steps([["Δα", "−∫₀¹(dy<sub>c</sub>/dx)dx = −(y<sub>TE</sub> − y<sub>LE</sub>)", Dal], ["K₁", "∫₀¹(dy<sub>c</sub>/dx)x dx", K1], ["K₂", "∫₀¹(dy<sub>c</sub>/dx)²dx (split the integral at any kink)", K2], ["K₃", "∫₀¹(dy<sub>t</sub>/dx)²dx", K3],
+        ["(a) c<sub>l</sub>", "4(α + Δα)/β", cl], ["(b) c<sub>d</sub>", "(4/β)[(α + Δα)² + K₂ + K₃] (equation sheet)", cdSheet], ["(c) c<sub>m,LE</sub>", "(4/β)[−α/2 + K₁]", cm]]) +
+      (tilted ? `<p><b>Grading note.</b> The official keys (e.g. Fall 2025) use the equation-sheet form above, so that is the answer to give on the exam. Integrating C<sub>p</sub>θ over the actual surfaces gives ${f(r.cd)} instead, because the sheet counts Δα² inside both (α + Δα)² and K₂ when the trailing edge is off the chord line. Both values are accepted here.</p>` : `<p>Here Δα = 0, so the equation-sheet form and direct integration agree.</p>`) +
+      `<p>Thickness adds only drag. The aerodynamic center is at mid-chord: c<sub>m,ac</sub> = 4(K₁ + Δα/2)/β = ${f(4 / b * (K1 + Dal / 2))}.</p>`;
+    return { type: "num", q, pts: 20, parts: [{ label: "(a) c<sub>l</sub>", ans: cl, pts: 5, tol: 0.02 }, { label: "(b) c<sub>d</sub>", ans: cdSheet, pts: 11, tol: 0.02, alt: tilted ? [r.cd] : undefined }, { label: "(c) c<sub>m,LE</sub>", ans: cm, pts: 4, tol: 0.03 }], sol,
+      verify: () => Math.abs(r.cl - cl) < 1e-5 && Math.abs(r.cm - cm) < 1e-5 && Math.abs(r.cd - 4 / b * (al * al + 2 * al * Dal + K2 + K3)) < 1e-5 };
   });
 
   // ---------- shock-expansion airfoil (20 pts) ----------
   reg("p2f-shockexp", { title: "Shock-expansion theory airfoil", group: "Supersonic airfoils", part: "II" }, () => {
-    const M = R.pick([2, 2.2, 2.4, 2.5, 2.8, 3]), al = R.pick([2, 3, 4, 5, 6]) * D, shape = R.pick(["tri", "tri", "dia", "plate"]);
+    const M = R.pick([2, 2.2, 2.4, 2.5, 2.8, 3]), al = R.pick([2, 3, 4, 5, 6]) * D, shape = R.pick(["tri", "bent", "dia", "plate", "bent", "tri"]);
     const q2 = 0.5 * G * M * M;
     if (shape === "plate") {
       const u = GD.turn(M, -al, G), l = GD.turn(M, al, G), cpu = cpOf(u.p_ratio, M), cpl = cpOf(l.p_ratio, M), cl = (cpl - cpu) * Math.cos(al), cd = (cpl - cpu) * Math.sin(al), lin = 4 * al / bta(M);
@@ -149,12 +164,33 @@
         sol: steps([["Upper surface", `expansion by α: ν(M∞) = ${f(GD.nu(M, G) / D)}°, ν<sub>u</sub> = ν∞ + α`, `M<sub>u</sub> = ${f(u.M)}, p<sub>u</sub>/p∞ = ${f(u.p_ratio)}`], ["Lower surface", `oblique shock θ = α: β = ${f(l.beta / D)}°, M<sub>n1</sub> = ${f(M * Math.sin(l.beta))}`, `M<sub>l</sub> = ${f(l.M)}, p<sub>l</sub>/p∞ = ${f(l.p_ratio)}`],
           ["C<sub>p</sub>", "2(p/p∞ − 1)/(γM∞²)", `C<sub>p,u</sub> = ${f(cpu)}, C<sub>p,l</sub> = ${f(cpl)}`], ["(b) c<sub>l</sub>, c<sub>d</sub>", "c<sub>n</sub> = C<sub>p,l</sub> − C<sub>p,u</sub>; c<sub>l</sub> = c<sub>n</sub>cos α, c<sub>d</sub> = c<sub>n</sub>sin α", `${f(cl)}, ${f(cd)}`], ["(c) linear", "4α/β", lin]]) };
     }
+    if (shape === "bent") {
+      // both surfaces bend upward: upper faces at ±θu, lower faces at ±θl (θl < θu), apex at mid-chord
+      const tu = R.pick([8, 10, 12, 14]) * D, tl = R.pick([2, 3, 4, 5, 6]) * D;
+      if (Math.abs(tu - al) < 1.5 * D || tl >= tu - 3 * D) return null;
+      const s1 = GD.turn(M, tu - al, G), s2 = s1 && GD.turn(s1.M, -2 * tu, G), s3 = GD.turn(M, al - tl, G), s4 = s3 && GD.turn(s3.M, 2 * tl, G);
+      if (!s1 || !s2 || !s3 || !s4) return null;
+      const p1 = s1.p_ratio, p2 = p1 * s2.p_ratio, p3 = s3.p_ratio, p4 = p3 * s4.p_ratio, c = [p1, p2, p3, p4].map(pr => cpOf(pr, M));
+      const cn = 0.5 * (-c[0] - c[1] + c[2] + c[3]), ca = 0.5 * ((c[0] - c[1]) * Math.tan(tu) + (c[3] - c[2]) * Math.tan(tl)), cl = cn * Math.cos(al) - ca * Math.sin(al), cd = cn * Math.sin(al) + ca * Math.cos(al);
+      const kind3 = Math.abs(al - tl) < 1e-9 ? "no turn: a Mach wave, p₃ = p∞" : al > tl ? `turned ${f((al - tl) / D, 3)}° into the flow: oblique shock` : `turned ${f((tl - al) / D, 3)}° away from the flow: expansion`;
+      return { type: "num", pts: 25, q: `<p>A thin airfoil has both surfaces bent upward: the upper surface rises from the leading edge at θ<sub>u</sub> = ${f(tu / D, 3)}° to a peak at mid-chord and falls back at θ<sub>u</sub> to the trailing edge (surfaces 1 and 2); the lower surface does the same at θ<sub>l</sub> = ${f(tl / D, 3)}° (surfaces 3 and 4). Each surface spans half the chord. At α = ${f(al / D, 2)}° (measured from the chord joining the leading and trailing edges) and M∞ = ${M}, use shock-expansion theory to find (a) C<sub>p</sub> on surfaces 1–4 and (b) the sectional lift coefficient.</p>`,
+        parts: [...c.map((v, i) => ({ label: `(a) C<sub>p${i + 1}</sub>`, ans: v, pts: 5, tol: Math.abs(v) < 0.02 ? 1 : 0.08 })), { label: "(b) c<sub>l</sub>", ans: cl, pts: 5, tol: 0.05 }],
+        sol: steps([["Surface 1", `turned θ<sub>u</sub> − α = ${f((tu - al) / D, 3)}° ${tu > al ? "into the flow: oblique shock" : "away: expansion"}${s1.beta ? `, β = ${f(s1.beta / D)}°, M<sub>n</sub> = ${f(M * Math.sin(s1.beta))}` : ""}`, `M₁ = ${f(s1.M)}, p₁/p∞ = ${f(p1)}`],
+          ["Surface 2", `expansion by 2θ<sub>u</sub> = ${f(2 * tu / D, 3)}° from M₁: ν₂ = ν(M₁) + 2θ<sub>u</sub> = ${f((GD.nu(s1.M, G) + 2 * tu) / D)}°`, `M₂ = ${f(s2.M)}, p₂/p∞ = ${f(p2)}`],
+          ["Surface 3", `the lower front face is at θ<sub>l</sub> above the chord, so the lower flow is ${kind3}`, `M₃ = ${f(s3.M)}, p₃/p∞ = ${f(p3)}`],
+          ["Surface 4", `turned 2θ<sub>l</sub> = ${f(2 * tl / D, 3)}° into the lower flow: oblique shock from M₃${s4.beta ? `, β = ${f(s4.beta / D)}°` : ""}`, `M₄ = ${f(s4.M)}, p₄/p∞ = ${f(p4)}`],
+          ["(a) C<sub>p</sub>", "2(p/p∞ − 1)/(γM∞²)", c.map(v => f(v)).join(", ")],
+          ["Normal force", "c<sub>n</sub> = ½(−C<sub>p1</sub> − C<sub>p2</sub> + C<sub>p3</sub> + C<sub>p4</sub>) (each face projects onto c/2)", cn],
+          ["Axial force", "c<sub>a</sub> = ½[(C<sub>p1</sub> − C<sub>p2</sub>)tan θ<sub>u</sub> + (C<sub>p4</sub> − C<sub>p3</sub>)tan θ<sub>l</sub>]", ca],
+          ["(b) c<sub>l</sub>", "c<sub>n</sub>cos α − c<sub>a</sub>sin α", cl]]) + `<p>(c<sub>d</sub> = c<sub>n</sub>sin α + c<sub>a</sub>cos α = ${f(cd)}.) With table and chart values your answers may differ by a few percent; the official keys accept nearby table entries.</p>`,
+        verify: () => isFinite(cl) && p2 < p1 && p4 > p3 };
+    }
     if (shape === "dia") {
       const tc = R.pick([0.05, 0.06, 0.08, 0.1]), eps = Math.atan(tc), r = GD.diamondAirfoil(M, al, tc, G);
       if (!r) return null;
       const fc = r.faces, cps = fc.map(x => cpOf(x.p, M));
       return { type: "num", pts: 20, q: `<p>A symmetric diamond (double-wedge) airfoil with t/c = ${tc} (maximum thickness at mid-chord) is at α = ${f(al / D, 2)}° in a stream with M∞ = ${M}. Use shock-expansion theory to find (a) the pressure coefficients on the four faces and (b) the lift and drag coefficients.</p>`,
-        parts: [...fc.map((x, i) => ({ label: `(a) C<sub>p</sub>, ${x.name}`, ans: cps[i], pts: 3, tol: 0.04 })), { label: "(b) c<sub>l</sub>", ans: r.CL, pts: 4, tol: 0.04 }, { label: "(b) c<sub>d</sub>", ans: r.CD, pts: 4, tol: 0.05 }],
+        parts: [...fc.map((x, i) => ({ label: `(a) C<sub>p</sub>, ${x.name}`, ans: cps[i], pts: 3, tol: Math.abs(cps[i]) < 0.02 ? 1 : 0.08 })), { label: "(b) c<sub>l</sub>", ans: r.CL, pts: 4, tol: 0.04 }, { label: "(b) c<sub>d</sub>", ans: r.CD, pts: 4, tol: 0.05 }],
         sol: `<p>Half-angle ε = tan⁻¹(t/c) = ${f(eps / D)}°. Upper front face: flow turned by ε − α = ${f((eps - al) / D)}° (${eps > al ? "shock" : "expansion"}); lower front: ε + α = ${f((eps + al) / D)}° (shock); both rear faces: expansion by 2ε from the front-face Mach numbers.</p>` +
           steps(fc.map((x, i) => [x.name, `${x.type}, M = ${f(x.M)}`, `p/p∞ = ${f(x.p)}, C<sub>p</sub> = ${f(cps[i])}`]).concat([["Forces", "integrate C<sub>p</sub> over each face (length c/(2cos ε)) and resolve normal/parallel to V∞", `c<sub>l</sub> = ${f(r.CL)}, c<sub>d</sub> = ${f(r.CD)}`]])),
         verify: () => isFinite(r.CL) && isFinite(r.CD) && Math.abs(r.CL - r.linear.CL) / r.linear.CL < 0.25 };
@@ -167,7 +203,7 @@
     const p1 = s1.p_ratio, p2 = s1.p_ratio * s2.p_ratio, p3 = s3.p_ratio, c1 = cpOf(p1, M), c2 = cpOf(p2, M), c3 = cpOf(p3, M);
     const cn = c3 - (c1 * k + c2 * (1 - k)), ca = tc * (c1 - c2), cl = cn * Math.cos(al) - ca * Math.sin(al), cd = cn * Math.sin(al) + ca * Math.cos(al);
     return { type: "num", pts: 20, q: `<p>An airfoil has a flat lower surface (surface 3, of length c) and an upper surface made of two flat faces that meet at the point of maximum thickness t, located a distance k behind the leading edge (surface 1 from the leading edge to the peak, surface 2 from the peak to the trailing edge). M∞ = ${M}, γ = 1.4, k/c = ${k}, t/c = ${tc} and α = ${f(al / D, 2)}°, measured from surface 3. Use shock-expansion theory to compute (a) the pressure coefficients on surfaces 1, 2 and 3 and (b) the lift coefficient.</p>`,
-      parts: [{ label: "(a) C<sub>p1</sub>", ans: c1, pts: 5, tol: 0.04 }, { label: "(a) C<sub>p2</sub>", ans: c2, pts: 5, tol: 0.04 }, { label: "(a) C<sub>p3</sub>", ans: c3, pts: 5, tol: 0.04 }, { label: "(b) c<sub>l</sub>", ans: cl, pts: 5, tol: 0.04 }],
+      parts: [{ label: "(a) C<sub>p1</sub>", ans: c1, pts: 5, tol: 0.08 }, { label: "(a) C<sub>p2</sub>", ans: c2, pts: 5, tol: 0.08 }, { label: "(a) C<sub>p3</sub>", ans: c3, pts: 5, tol: 0.08 }, { label: "(b) c<sub>l</sub>", ans: cl, pts: 5, tol: 0.04 }],
       sol: steps([["Face angles", "ε₁ = tan⁻¹(t/k), ε₂ = tan⁻¹(t/(c − k))", `${f(e1 / D)}°, ${f(e2 / D)}°`],
         ["Surface 1", `turn by ε₁ − α = ${f((e1 - al) / D)}°: ${s1.type}${s1.beta ? `, β = ${f(s1.beta / D)}°` : ""}`, `M₁ = ${f(s1.M)}, p₁/p∞ = ${f(p1)}`],
         ["Surface 2", `expansion by ε₁ + ε₂ = ${f((e1 + e2) / D)}° from M₁: ν₂ = ν(M₁) + ε₁ + ε₂ = ${f((GD.nu(s1.M, G) + e1 + e2) / D)}°`, `M₂ = ${f(s2.M)}, p₂/p∞ = ${f(p2)}`],

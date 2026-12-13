@@ -12,11 +12,13 @@
   <div class="eyebrow">AAE 334 · Final Exam</div>
   <h1>Final Exam Review</h1>
   <p class="lead">The qualitative part of the final covers the whole course; the quantitative part covers only the material after Exam 2: nozzles and wind tunnels, oblique shocks, expansion fans, shock-expansion theory, and supersonic and subsonic linear airfoil theory. This page has the scope from the review, an objectives checklist, the course's formulas, practice prompts from the review with answers, worked problems, a practice-exam generator, a topic drill and your progress.</p>
-  <div class="note"><b>Format (from the final-exam review)</b>Like previous exams: 2 hours, closed book and notes, allowable calculators only. The equation sheet, paper compressible-flow tables and the θ–β–M chart are provided (read angles to the nearest 0.2°). <b>Part I</b> (qualitative) is cumulative: ~22 questions × 2 points last year, covering boundary layers and XFLR5 plots, stall and high-lift devices, wings, stability, nozzles, shocks, compressibility and supersonic airfoils. <b>Part II</b> (quantitative) is post-Exam-2 material only. Study lectures 1–34, HW 1–12, Exams 1 and 2 and the Fall 2024 exams, and the knowledge and computational check boxes.</div>
+  <div class="note"><b>Format (from the review and the last two finals)</b>2 hours, closed book and notes, allowable calculators only; the equation sheet, paper compressible-flow tables and the θ–β–M chart are provided (read angles to the nearest 0.2°). <b>Part I</b> (qualitative, cumulative) is about half the exam: ~22–23 questions, mostly 2 points, plus increase/decrease/no-change tables worth 4–6 points. <b>Part II</b> (quantitative, post-Exam-2 only): <b>both</b> recent finals had a linearized supersonic airfoil problem (20 pts) and a shock-expansion airfoil problem (20–25 pts); Fall 2024 added a third, shorter problem. Study lectures 1–34, HW 1–12, Exams 1 and 2 and the old finals, and the knowledge and computational check boxes.</div>
+  <div class="note warn"><b>How the linear-theory drag is graded</b>The official Fall 2025 key computes c<sub>d</sub> = (4/β)[(α + Δα)² + K₂ + K₃] straight from the equation sheet, with K₂ taken from the full camber slope (including the tilt that makes Δα ≠ 0). Use that form on the exam. (It differs from integrating C<sub>p</sub>θ over the surfaces whenever Δα ≠ 0, by (4/β)Δα²; the practice problems accept both values but show the sheet form as the answer.)</div>
   <nav class="toc"><b>Contents</b><ol>
     <li><a href="#objectives">Objectives checklist</a></li>
     <li><a href="#theories">Which theory, when</a></li>
     <li><a href="#sheet">Formula summary</a></li>
+    <li><a href="#past">What the last two finals asked</a></li>
     <li><a href="#prompts">Review prompts, with answers</a></li>
     <li><a href="#trends">Trend tables</a></li>
     <li><a href="#mistakes">Mistakes that cost points</a></li>
@@ -85,7 +87,7 @@
     $$c_l = \frac{4(\alpha + \Delta\alpha)}{\beta},\qquad c_d = \frac4\beta\left[(\alpha + \Delta\alpha)^2 + K_2 + K_3\right]$$
     $$c_{m,LE} = \frac4\beta\left[-\frac12\alpha + K_1\right],\qquad \frac{x_{ac}}{c} = \frac12,\qquad c_{m,ac} = \frac{4(K_1 + \Delta\alpha/2)}{\beta}$$
     $$\Delta\alpha = -\int_0^1\frac{dy_c}{dx}dx = -(y_{TE} - y_{LE}),\ K_1 = \int_0^1\frac{dy_c}{dx}x\,dx,\ K_2 = \int_0^1\left(\frac{dy_c}{dx}\right)^2dx,\ K_3 = \int_0^1\left(\frac{dy_t}{dx}\right)^2dx$$
-    <p>Diamond: K₃ = (t/c)²; biconvex: K₃ = (4/3)(t/c)². <b>Caution:</b> when the camber line does not end on the chord (Δα ≠ 0, e.g. y<sub>c</sub> = −δx), integrating C<sub>p</sub>θ directly gives c<sub>d</sub> = (4/β)[α² + 2αΔα + K₂ + K₃], which is the sheet's value minus (4/β)Δα². A flat plate written as y = −δx must have c<sub>d</sub> = 4δ²/β, and only the direct form gives that. When Δα = 0 the two agree. Ask your instructor which form the key uses; the practice problems accept either.</p></div>
+    <p>Diamond: K₃ = (t/c)²; biconvex: K₃ = (4/3)(t/c)². <b>Grading:</b> the official keys use these sheet forms as written (K₂ from the full camber slope, even when Δα ≠ 0). Integrating C<sub>p</sub>θ directly gives (4/β)[α² + 2αΔα + K₂ + K₃] instead (equal when Δα = 0); on the exam, follow the sheet.</p></div>
   <div><h4>Oblique shocks and expansions</h4>
     $$\tan\theta = 2\cot\beta\,\frac{M_1^2\sin^2\beta - 1}{M_1^2(\gamma + \cos2\beta) + 2},\quad M_{n1} = M_1\sin\beta,\quad M_2 = \frac{M_{n2}}{\sin(\beta - \theta)}$$
     $$\nu(M) = \sqrt{\tfrac{\gamma+1}{\gamma-1}}\tan^{-1}\sqrt{\tfrac{\gamma-1}{\gamma+1}(M^2 - 1)} - \tan^{-1}\sqrt{M^2 - 1},\qquad \nu_2 = \nu_1 + \theta$$
@@ -119,6 +121,21 @@
     <tr><td>Drag (inviscid)</td><td>zero (d'Alembert)</td><td>wave drag ∝ 1/√(M² − 1)</td></tr>
     <tr><td>Center of pressure (flat plate)</td><td>quarter chord</td><td>mid-chord</td></tr>
   </tbody></table>
+
+  <h2 id="past"><span class="sec">Part 4b</span>What the last two finals asked</h2>
+  <p>Summaries of the topics, so you know what to expect (the practice generator writes new questions in the same styles).</p>
+  <table class="data text"><thead><tr><th></th><th>Fall 2024 final</th><th>Fall 2025 final</th></tr></thead><tbody>
+    <tr><td>Part I topics</td><td>supersonic thickness and lift; raising M<sub>cr</sub> (sweep); supercritical airfoils; static margin and the tail; XFLR5 wall-shear plot (laminar/turbulent regions, separation); C<sub>p</sub> plots at two Mach numbers and the C<sub>p,min</sub> point; twist and C<sub>Di</sub> at C<sub>L</sub> = 0; washout and tip stall; identifying C<sub>Di</sub>–C<sub>L</sub> lines; nozzle exit Mach number and choked mass flow; T₀ across a shock; lift slope vs Mach (subsonic and supersonic)</td>
+      <td>what linear supersonic and subsonic theory can predict (wave drag only / no drag); aerodynamic center at c/2 supersonic; elevator deflection and trim; matching lift lines that share an airfoil (same α<sub>L=0</sub>); where a normal shock cannot form in a C–D nozzle; two diamond airfoils of different thickness (same c<sub>l</sub>, more c<sub>d</sub>); separation where c<sub>f</sub> goes from + to −; the area rule; Prandtl–Glauert rescaling of a measured C<sub>p,min</sub>; where an upper surface can separate (adverse gradient); a bigger tail (V<sub>H</sub>, SM, C<sub>Lα</sub>, neutral point); tip-stall table (sweep, taper, washout, wash-in); oblique-shock trend table; washout by putting airfoils with different α<sub>L=0</sub> at root and tip; choked mass flow vs back pressure; α vs M<sub>cr</sub> and C<sub>p,cr</sub>; supercritical airfoils; Reynolds number and transition; placing the CG ahead of the neutral point</td></tr>
+    <tr><td>Part II</td><td>linear theory: symmetric thickness plus a straight tilted camber line, α = 0 (c<sub>l</sub>, c<sub>d</sub>); shock-expansion: flat-bottom airfoil with its peak at k/c (C<sub>p</sub> on three faces, c<sub>l</sub>); a wing–tail stability problem</td>
+      <td>linear theory: piecewise upper surface (parabola, then a straight line) with a straight lower surface, so Δα ≠ 0 (c<sub>l</sub>, c<sub>d</sub>); shock-expansion: double wedge with both surfaces bent upward (θ<sub>u</sub>, θ<sub>l</sub>), C<sub>p</sub> on four faces and c<sub>l</sub>; the lower front face lined up with the flow gives a Mach wave (C<sub>p</sub> = 0)</td></tr>
+  </tbody></table>
+  <ul>
+    <li><b>Piecewise surfaces:</b> find dy<sub>c</sub>/dx = (y<sub>u</sub>′ + y<sub>l</sub>′)/2 and dy<sub>t</sub>/dx = (y<sub>u</sub>′ − y<sub>l</sub>′)/2 on each piece, and split every K integral at the kink.</li>
+    <li><b>Δα</b> = −(y<sub>TE</sub> − y<sub>LE</sub>) of the camber line, so a trailing edge below the leading edge gives Δα &gt; 0 (more lift).</li>
+    <li><b>Shock-expansion with table values:</b> the keys read β from the chart, round M<sub>n</sub> to a table entry and accept a neighboring entry. Expect answers a few percent apart, and always write down the entries you used.</li>
+    <li><b>Force projections:</b> each face of length c/(2cos θ) projects onto c/2 normal to the chord and onto (c/2)tan θ along it.</li>
+  </ul>
 
   <h2 id="prompts"><span class="sec">Part 5</span>Review prompts, with answers</h2>
   <p>The review's practice questions, answered. Say your answer out loud or sketch it first, then open the answer.</p>
@@ -218,8 +235,9 @@
     };
     show();
   });
+  const mcq3 = ["F25-concepts", "F-same-airfoil", "F-cp-pg", "F-tipstall-table", "F-tailspan-table"];
   const mcq1 = ["E1-thin", "E1-tau", "E1-cp", "E1-re", "E1-polar", "F-viscous"], mcq2 = ["E2-alphai", "E2-span-e", "E2-cl0load", "E2-delta-cp", "E2-more", "E2-cm0-table", "E2-vh", "E2-isen-curves", "F-polar-id", "elliptic", "planform", "aspect", "stab-concept", "isen-concept", "shock-m1"];
-  const partI = ["E1-thin", "E1-tau", "E1-cp", "E1-re", "E1-polar", "F-viscous", "E2-alphai", "E2-span-e", "E2-cl0load", "E2-delta-cp", "F-wings-c", "F-polar-id", "elliptic", "planform", "aspect", "E2-cm0-table", "E2-vh", "stab-concept", "E2-more", "E2-isen-curves", "isen-concept", "shock-m1", "F-nozzle-c", "F-nozzle-sketch", "F-oblique-c", "F-expansion-c", "F-surface-sign", "F-trend", "F-critical", "F-cpcr", "F-linear-c", "F-connect"];
+  const partI = ["E1-thin", "E1-tau", "E1-cp", "E1-re", "E1-polar", "F-viscous", "E2-alphai", "E2-span-e", "E2-cl0load", "E2-delta-cp", "F-wings-c", "F-polar-id", "elliptic", "planform", "aspect", "E2-cm0-table", "E2-vh", "stab-concept", "E2-more", "E2-isen-curves", "isen-concept", "shock-m1", "F-nozzle-c", "F-nozzle-sketch", "F-oblique-c", "F-expansion-c", "F-surface-sign", "F-trend", "F-critical", "F-cpcr", "F-linear-c", "F-connect", "F25-concepts", "F-same-airfoil", "F-cp-pg", "F-tipstall-table", "F-tailspan-table"];
   const part2 = ["p2f-linear", "p2f-shockexp", "p2f-oblique", "p2f-pm", "p2f-nozzle", "p2f-pg", "p2-tunnel", "p2f-rocket", "p2f-stab"];
   const m = AQ.mastery("#mastF", "F", partI.concat(part2));
   const header = `<h3>AAE 33400 · Practice Final Exam</h3>
@@ -229,7 +247,7 @@
     <p style="text-align:center;margin:.3rem 0 0"><i>Relax. Take a deep breath. You are going to do great!</i></p>`;
   AQ.exam("#examF", { exam: "F", header, partI: { target: 44, ids: partI }, partII: [["p2f-linear"], ["p2f-shockexp", "p2f-shockexp", "p2f-oblique", "p2f-pm"], ["p2f-nozzle", "p2f-nozzle", "p2f-pg", "p2f-pg", "p2-tunnel", "p2f-rocket"]], onGrade: () => m.render() });
   AQ.drill("#drillF", { ids: partI.concat(part2), onAnswer: () => m.render() });
-  AQ.drill("#drillMCQ", { ids: mcq1.concat(mcq2), title: "Exam 1 and Exam 2 style questions", onAnswer: () => m.render() });
+  AQ.drill("#drillMCQ", { ids: mcq1.concat(mcq2, mcq3), title: "Exam 1 and Exam 2 style questions", onAnswer: () => m.render() });
 })();
 </script>
 </body>
