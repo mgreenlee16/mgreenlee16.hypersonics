@@ -271,7 +271,7 @@ C   = mscohere(x1, x2, hann(Nseg), Nseg/2, Nseg, fs); % keep bins with C &gt; 0.
       points: ns.map(t => ({ x: t * 1e6, y: Math.cos(2 * Math.PI * f * t), c: 1, r: 4 })) });
     const fmax = Math.max(2 * fs, 1.3 * f), ff = UI.linspace(1e3, fmax, 400), dB = x => 20 * Math.log10(x);
     const H = x => (n ? SIG.butterMag(x, fc, n) : 1);
-    UI.plot("#plot1b", { xlabel: "Frequency (kHz)", ylabel: "Filter gain (dB)", xlim: [0, fmax / 1e3], ylim: [-100, 5], h: 260,
+    UI.plot("#plot1b", { xlabel: "Frequency (kHz)", ylabel: "Filter gain (dB)", xlim: [0, fmax / 1e3], ylim: [-100, 12], h: 260,
       bands: [{ x0: fs / 2e3, x1: fmax / 1e3, label: "above Nyquist" }],
       series: [{ x: ff.map(x => x / 1e3), y: ff.map(x => dB(H(x))), c: 1 }], points: [{ x: f / 1e3, y: dB(H(f)), c: 3, label: "signal" }],
       vlines: [{ x: fs / 2e3, label: "f_s/2", c: 6 }] });

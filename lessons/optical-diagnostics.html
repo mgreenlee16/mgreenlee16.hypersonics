@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schlieren, Shadowgraph &amp; FLDI · Learn Hypersonics</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-root="../" data-section="lessons" data-lesson="optical-diagnostics" data-gamma="off">
+<main>
+<div class="prose">
+  <div class="eyebrow">Lesson 17 · Part VII</div>
+  <h1>Schlieren, Shadowgraph &amp; FLDI</h1>
+  <p class="lead">Surface sensors see only what reaches the wall. Optical methods see the flow itself without touching it: shocks, boundary layers and the instability waves inside them. All of them rely on one fact: light slows down in denser gas. This lesson covers how a density gradient bends a ray, how a z-type schlieren system turns that into image contrast, how to set a high-speed camera, how a focused laser differential interferometer (FLDI) measures density fluctuations at a point, and how to process both kinds of data in MATLAB.</p>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#refraction">Refraction by density gradients</a></li>
+    <li><a href="#family">Shadowgraph, schlieren and interferometry</a></li>
+    <li><a href="#ztype">The z-type schlieren system</a></li>
+    <li><a href="#camera">High-speed cameras: frame rate, exposure and pixels</a></li>
+    <li><a href="#images">Processing schlieren video</a></li>
+    <li><a href="#fldi">Focused laser differential interferometry</a></li>
+    <li><a href="#fldiresp">What an FLDI can and cannot see</a></li>
+    <li><a href="#fldidata">From FLDI voltage to density</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+    <li><a href="#check">Self-check</a></li>
+    <li><a href="#summary">Key equations</a></li>
+  </ol></nav>
+
+  <h2 id="refraction"><span class="sec">Section 17.1</span>Refraction by density gradients</h2>
+  <p>The refractive index of a gas is linear in its density, the <b class="term">Gladstone–Dale</b> relation:</p>
+  $$n - 1 = K\rho,\qquad K_\text{air} \approx 2.26\times10^{-4}\ \text{m}^3/\text{kg}\ \text{(visible light)}.$$
+  <p>Even in dense air n − 1 is only about 3 × 10⁻⁴, and in a Mach-6 test section, where ρ ≈ 0.04 kg/m³, it is about 10⁻⁵. A ray crossing the test section along z bends toward the denser gas. For a two-dimensional field (no change along z) over a span L, the deflection angle is</p>
+  $$\varepsilon_y = \frac{1}{n_0}\int_0^L \frac{\partial n}{\partial y}\,dz \approx K L\,\frac{\partial\rho}{\partial y}.$$
+  <p>Everything an optical method measures is an integral along the beam. For an axisymmetric model, such as a cone, the light crosses the boundary layer on the near and far sides as well as the region of interest, and the effective L is the chord through the disturbed layer, not the tunnel width. That integration is the main limitation of schlieren, and the reason the FLDI was developed.</p>
+
+  <h2 id="family"><span class="sec">Section 17.2</span>Shadowgraph, schlieren and interferometry</h2>
+</div>
+<div class="prose">
+<table class="data text"><thead><tr><th>Method</th><th>Responds to</th><th>What you see</th><th>Typical use</th></tr></thead><tbody>
+  <tr><td>Shadowgraph</td><td>\(\partial^2\rho/\partial y^2\) (the ray displacement on the screen)</td><td>Bright and dark lines where the gradient changes: shocks, turbulent eddies</td><td>Simple, robust; ballistic ranges, shock positions, turbulence</td></tr>
+  <tr><td>Schlieren</td><td>\(\partial\rho/\partial y\) (the deflection angle), in one direction set by the knife edge</td><td>Gray level proportional to the gradient across the knife edge</td><td>Boundary layers, instability waves, shock shapes; quantitative with calibration</td></tr>
+  <tr><td>Interferometry (Mach–Zehnder, holographic)</td><td>ρ itself (the optical path)</td><td>Fringes; each fringe is a fixed change of ∫ρ dz</td><td>Density fields; demanding to align</td></tr>
+  <tr><td>FLDI</td><td>The difference of ρ between two closely spaced, focused beams</td><td>A voltage time series at one point</td><td>Instability waves and freestream disturbances, with high bandwidth</td></tr>
+</tbody></table>
+
+  <h2 id="ztype"><span class="sec">Section 17.3</span>The z-type schlieren system</h2>
+  <p>The standard layout uses two concave (parabolic) mirrors of focal length \(f_1\) and \(f_2\). A small light source at the focus of the first mirror makes a parallel beam that crosses the test section. The second mirror refocuses it to an image of the source, where a <b class="term">knife edge</b> blocks part of that image. The camera then images the test section. The mirrors are tilted by equal and opposite angles (the "z"), which cancels most of the coma; keep the tilt small to limit astigmatism.</p>
+  <p>Without the flow the knife edge passes a height a of the source image. A ray deflected by ε moves the image at the knife edge by \(f_2\varepsilon\). For deflection across the knife edge, the fraction of light reaching that pixel changes by</p>
+  $$C = \frac{\Delta I}{I} = \frac{f_2\,\varepsilon}{a},\qquad \text{sensitivity } \frac{dC}{d\varepsilon} = \frac{f_2}{a},\qquad \text{saturation when } |\varepsilon| \gtrsim \frac{a}{f_2}.$$
+  <p>A long focal length and a small unobstructed height a give high sensitivity, but a smaller range before the image saturates (black, or fully bright). That is the basic trade: tune the knife edge so the features you want sit mid-gray and the strong ones (the bow shock, the edge of the boundary layer) are allowed to saturate. The knife-edge direction sets the gradient component you see: a horizontal edge shows \(\partial\rho/\partial y\), a vertical edge shows \(\partial\rho/\partial x\). For second-mode waves, which are mostly axial variations, a vertical knife edge is the usual choice. A circular (graded) cutoff shows the magnitude of the gradient in all directions.</p>
+  <p><b>Light sources.</b> Continuous LEDs are bright and stable and can be pulsed to tens of nanoseconds, which freezes the flow. Pulsed lasers give very short pulses but add speckle and diffraction rings from their coherence, so they are often diffused. A source image smaller than the knife-edge adjustment range, and uniform across its height, gives a uniform background.</p>
+</div>
+
+<section class="lab" id="lab1">
+  <div class="lab-head"><span class="num">Interactive 1</span><span class="title">Schlieren sensitivity and range</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="sf">Second-mirror focal length f₂ (m) <output for="sf"></output></label>
+      <input type="range" id="sf" min="0.5" max="4" step="0.05" value="2" data-dec="2"></div>
+    <div class="ctl"><label for="sa">Unobstructed source height a (mm) <output for="sa"></output></label>
+      <input type="range" id="sa" min="0.1" max="3" step="0.05" value="0.8" data-dec="2"></div>
+    <div class="ctl"><label for="sL">Path length through the disturbance L (mm) <output for="sL"></output></label>
+      <input type="range" id="sL" min="5" max="300" step="1" value="40" data-dec="0"></div>
+    <div class="ctl"><label for="sg">Density gradient of interest (kg/m⁴) <output for="sg"></output></label>
+      <input type="range" id="sg" min="0.1" max="50" step="0.1" value="3" data-dec="1"></div>
+    <div class="ctl"><label for="sn">Camera noise (% of mean intensity) <output for="sn"></output></label>
+      <input type="range" id="sn" min="0.2" max="5" step="0.1" value="1" data-dec="1"></div>
+    <div class="presets"><span>Try</span>
+      <button data-preset='{"sf":2,"sa":0.8,"sL":40,"sg":3,"sn":1}'>Waves on a cone</button>
+      <button data-preset='{"sf":2,"sa":0.2,"sL":40,"sg":3,"sn":1}'>Knife edge closed down</button>
+      <button data-preset='{"sf":1,"sa":2,"sL":40,"sg":30,"sn":1}'>Shock-capturing setting</button>
+    </div>
+    <div id="ro1" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot1"></div><figcaption>Contrast ΔI/I against the density gradient (log scale). The response is linear until the source image hits the knife edge or leaves it completely. The shaded band is below the camera noise.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="camera"><span class="sec">Section 17.4</span>High-speed cameras: frame rate, exposure and pixels</h2>
+  <p>A schlieren video is a sampled signal in three dimensions, and each dimension has its own Nyquist limit.</p>
+  <ul>
+    <li><b>Time.</b> The frame rate must exceed twice the highest frequency you want, or that frequency aliases exactly as in Lesson 16. Second-mode waves at 250 kHz need over 500 kHz, so cameras run at 0.5–2 million frames per second, usually at reduced resolution (a narrow strip a few tens of pixels high) or for a limited number of frames.</li>
+    <li><b>Exposure.</b> Each frame averages the light over the exposure (or the light pulse) τ. A wave convecting at U moves Uτ during the exposure. Its contrast is reduced by \(|\sin(\pi f\tau)/(\pi f\tau)|\), which vanishes when τ is one full period. Short LED or laser pulses (tens to hundreds of nanoseconds) freeze the waves even when the camera's own shutter is longer.</li>
+    <li><b>Space.</b> Resolving a wavelength needs at least two pixels per wavelength, and four or more to see its shape. Second-mode wavelengths are about twice the boundary-layer thickness: a few millimeters on a cone in a Mach-6 tunnel.</li>
+  </ul>
+  <p>Because each pixel is a time series, you can treat it exactly like a pressure sensor: PSD, cross-correlation between pixels, coherence. The difference is that the "sensor" integrates through the whole span and its gray level is not calibrated to a density unless you calibrate the system (for example with a weak lens of known focal length placed in the test section).</p>
+</div>
+
+<section class="lab" id="lab2">
+  <div class="lab-head"><span class="num">Interactive 2</span><span class="title">Camera settings for convecting waves</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="cf">Wave frequency (kHz) <output for="cf"></output></label>
+      <input type="range" id="cf" min="20" max="600" step="5" value="250" data-dec="0"></div>
+    <div class="ctl"><label for="cU">Phase speed (m/s) <output for="cU"></output></label>
+      <input type="range" id="cU" min="200" max="1500" step="10" value="780" data-dec="0"></div>
+    <div class="ctl"><label for="cr">Frame rate (kfps) <output for="cr"></output></label>
+      <input type="range" id="cr" min="10" max="2000" step="10" value="800" data-dec="0"></div>
+    <div class="ctl"><label for="ce">Exposure or light pulse (ns) <output for="ce"></output></label>
+      <input type="range" id="ce" min="10" max="5000" step="10" value="200" data-dec="0"></div>
+    <div class="ctl"><label for="cp">Pixel size in the object plane (mm) <output for="cp"></output></label>
+      <input type="range" id="cp" min="0.02" max="1" step="0.01" value="0.12" data-dec="2"></div>
+    <div id="status2" class="status"></div>
+    <div id="ro2" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot2"></div><figcaption>Contrast kept by the exposure, |sin(πfτ)/(πfτ)|, against frequency. The vertical lines mark the wave frequency and the camera's Nyquist frequency.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="images"><span class="sec">Section 17.5</span>Processing schlieren video</h2>
+  <p>A typical reduction, as in <code>schlieren_processing.m</code>:</p>
+  <ol>
+    <li><b>Normalize.</b> Divide each frame by a reference image and subtract one: \(J = I/I_\text{ref} - 1\). The reference is the mean of no-flow frames (to keep the steady gradients, such as the boundary layer) or the mean over the run (to keep only fluctuations). Dividing, rather than subtracting, removes vignetting, dust and window marks, which multiply the light.</li>
+    <li><b>Per-pixel spectra.</b> Reshape the stack so time runs down the columns and call <code>pwelch</code> once; each column is a pixel. Map the PSD at the peak frequency back onto the image to see where the waves live.</li>
+    <li><b>Wavelength and phase speed.</b> A spatial FFT along a row gives the wavenumber; then \(c = f\lambda\). Or cross-correlate two pixel columns Δx apart for the delay, keeping Δx below one wavelength to avoid the 2π ambiguity of Lesson 16.</li>
+    <li><b>Structures.</b> Proper orthogonal decomposition (the SVD of the snapshot matrix) finds the dominant spatial patterns. A travelling wave shows up as a pair of modes of equal energy, a quarter wavelength apart.</li>
+  </ol>
+<pre class="code">Iref = mean(I, 3);                                  % rows x cols reference
+J    = I ./ Iref - 1;                               % normalized fluctuations
+A    = reshape(permute(J, [3 1 2]), nt, []);        % time down the columns
+[P, f] = pwelch(A, hann(256), 128, 256, fps);       % one PSD per pixel
+Pm   = reshape(P, numel(f), ny, nx);                % back to an image per frequency
+imagesc(squeeze(Pm(k,:,:))); axis xy image          % where the k-th frequency lives
+[U, S, V] = svd(A - mean(A,1), 'econ');             % POD: columns of V are spatial modes</pre>
+  <p>Reading the files: TIFF sequences load with <code>imread</code> in a loop (or <code>Tiff</code> objects); <code>VideoReader</code> reads AVI files, but many high-speed cameras save their own raw formats, which are best exported to 16-bit TIFF from the camera software. Keep the raw bit depth: 8-bit AVIs throw away most of the dynamic range a weak schlieren signal needs.</p>
+  <details class="listing"><summary>schlieren_processing.m (full listing)</summary><pre class="code" data-src="../assets/matlab/schlieren_processing.m">Loading…</pre></details>
+
+  <h2 id="fldi"><span class="sec">Section 17.6</span>Focused laser differential interferometry</h2>
+  <p>The FLDI, introduced by Smeets in the 1970s and adapted to hypervelocity facilities by Parziale, Shepherd and Hornung, measures density fluctuations at a small region in the flow with megahertz bandwidth. A laser beam is expanded and split by a <b>Wollaston prism</b> into two beams with orthogonal polarizations and a tiny angle between them. A lens focuses both into the test section, where they cross the flow as two narrow waists a distance Δx apart (typically 50–500 μm). A second lens and Wollaston prism recombine them, a polarizer makes them interfere, and a photodetector records the intensity.</p>
+  <p>The two beams travel almost the same path, so the interferometer measures only the <em>difference</em> of optical path between them:</p>
+  $$\Delta\phi = \frac{2\pi}{\lambda}\int \left[n(x + \tfrac{\Delta x}{2}, z) - n(x - \tfrac{\Delta x}{2}, z)\right]dz = \frac{2\pi K}{\lambda}\int \Delta\rho\,dz \approx \frac{2\pi K L}{\lambda}\,\Delta\rho.$$
+  <p>The detector voltage follows the interference law. With the system biased at the middle of a fringe (quadrature) it is linear for small phase:</p>
+  $$V = \bar V + V_a\sin\Delta\phi,\qquad \bar V = \frac{V_\text{max} + V_\text{min}}{2},\quad V_a = \frac{V_\text{max} - V_\text{min}}{2}.$$
+  <p>\(V_\text{max}\) and \(V_\text{min}\) come from a calibration: translate the second Wollaston prism (or insert a phase plate) to sweep through a fringe. The phase stays small for weak disturbances; if \(|V - \bar V|\) approaches \(V_a\), the phase is wrapping and \(\sin^{-1}\) is no longer valid.</p>
+
+  <h2 id="fldiresp"><span class="sec">Section 17.7</span>What an FLDI can and cannot see</h2>
+  <p>Two effects make the FLDI a <b>local</b> and <b>band-limited</b> sensor. First, it is a differential measurement: a sinusoidal disturbance of wavenumber k along the beam separation gives a phase proportional to \(2\sin(k\Delta x/2)\), which vanishes when the wavelength equals Δx (the first null) and for very long wavelengths. Second, each beam has a finite width w, and it averages the disturbance across its Gaussian profile, multiplying the response by \(e^{-k^2w^2/8}\). Together, for a disturbance convecting at U (so \(k = 2\pi f/U\)):</p>
+  $$|H(k, z)| = \left|2\sin\frac{k\Delta x}{2}\right|\,\exp\left(-\frac{k^2 w(z)^2}{8}\right),\qquad w(z) = w_0\sqrt{1 + (z/z_R)^2},\quad z_R = \frac{\pi w_0^2}{\lambda}.$$
+  <p>At the focus the beams are narrow (w₀ of tens of microns) and the response is large. Away from the focus, along the beam, each beam is much wider than the disturbance wavelength, the Gaussian factor kills the response, and the two beams also overlap, so they see the same disturbance and it cancels. That is the <b>spatial filtering</b> that lets an FLDI look at the boundary layer on one side of a model while ignoring the tunnel-wall boundary layers the beams also cross. It works best for short wavelengths: long-wavelength disturbances are rejected less well away from the focus. This simple model (after Fulghum, and Schmidt and Shepherd, who give the full treatment) is enough to choose Δx and w₀ and to correct a spectrum; the exact response depends on the beam profiles and the three-dimensional shape of the disturbance.</p>
+</div>
+
+<section class="lab" id="lab3">
+  <div class="lab-head"><span class="num">Interactive 3</span><span class="title">FLDI frequency response</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="fx">Beam separation Δx (μm) <output for="fx"></output></label>
+      <input type="range" id="fx" min="20" max="1000" step="5" value="150" data-dec="0"></div>
+    <div class="ctl"><label for="fw">Waist radius w₀ (μm) <output for="fw"></output></label>
+      <input type="range" id="fw" min="5" max="200" step="1" value="40" data-dec="0"></div>
+    <div class="ctl"><label for="fU">Convection speed U (m/s) <output for="fU"></output></label>
+      <input type="range" id="fU" min="100" max="2000" step="10" value="780" data-dec="0"></div>
+    <div class="ctl"><label for="fz">Distance from focus z (mm) <output for="fz"></output></label>
+      <input type="range" id="fz" min="0" max="100" step="1" value="30" data-dec="0"></div>
+    <div class="ctl inline"><span>Laser λ</span><div class="seg" id="fl" data-value="532"><button data-value="532">532 nm</button><button data-value="633">633 nm</button></div></div>
+    <div class="presets"><span>Try</span>
+      <button data-preset='{"fx":150,"fw":40,"fU":780,"fz":30}'>Second mode, Mach 6</button>
+      <button data-preset='{"fx":500,"fw":60,"fU":780,"fz":30}'>Wide separation</button>
+      <button data-preset='{"fx":100,"fw":15,"fU":3000,"fz":20}'>Shock-tunnel freestream</button>
+    </div>
+    <div id="ro3" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot3"></div><figcaption>|H| at the focus and at distance z along the beam, against frequency (log scale). A spectrum measured with the FLDI is the true density spectrum times |H|²; correct it only below the first null.</figcaption></figure></div>
+</section>
+
+<section class="lab" id="lab4">
+  <div class="lab-head"><span class="num">Interactive 4</span><span class="title">Where along the beam does the FLDI look?</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="gx">Beam separation Δx (μm) <output for="gx"></output></label>
+      <input type="range" id="gx" min="20" max="1000" step="5" value="150" data-dec="0"></div>
+    <div class="ctl"><label for="gw">Waist radius w₀ (μm) <output for="gw"></output></label>
+      <input type="range" id="gw" min="5" max="200" step="1" value="40" data-dec="0"></div>
+    <div class="ctl"><label for="gL">Disturbance wavelength (mm) <output for="gL"></output></label>
+      <input type="range" id="gL" min="0.3" max="30" step="0.1" value="3.1" data-dec="1"></div>
+    <div id="ro4" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot4"></div><figcaption>Response to a disturbance of the chosen wavelength placed at distance z from the focus, relative to the same disturbance at the focus (λ = 532 nm). Shorter wavelengths give a narrower sensitive region.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="fldidata"><span class="sec">Section 17.8</span>From FLDI voltage to density</h2>
+  <p>The reduction (<code>fldi_processing.m</code>) has three steps: voltage to phase, phase to density difference, and the spectrum corrected for the transfer function.</p>
+<pre class="code">s    = (V - (Vmax+Vmin)/2) / ((Vmax-Vmin)/2);       % normalized detector signal
+dphi = asin(s);                                     % phase difference (rad), |s| &lt; 1
+drho = lam * dphi / (2*pi*K*L);                     % density difference (kg/m^3)
+[P, f] = pwelch(drho - mean(drho), hann(4096), 2048, 4096, fs);
+k  = 2*pi*f/U;                                      % assumes convection at U
+H2 = (2*sin(k*dx/2)).^2 .* exp(-k.^2*w0^2/4);       % |H|^2 at the focus
+Prho = P ./ max(H2, 1e-3);                          % corrected; trust only below U/dx</pre>
+  <p>The weakest link is L, the length of disturbed flow along the beam that contributes to the signal. It is not a property of the instrument but of the flow: the spanwise extent of a boundary layer, or the length of the sensitive region from Interactive 4 for a freestream measurement. Report the phase or Δρ·L directly when L is uncertain, and state the value of L whenever you convert to density. Also check the no-flow spectrum: vibrations of the optics, laser intensity noise and detector noise set the floor, and the mechanical vibration of the tunnel can be large at low frequencies.</p>
+  <div class="note"><b>Checked</b>On synthetic data, <code>schlieren_processing.m</code> recovers the 250 kHz frequency, the 3.13 mm wavelength and a phase speed within 1.5% of the input. <code>fldi_processing.m</code> recovers the input density fluctuation to within 2% after removing the transfer function. Both scripts were run end to end in GNU Octave 8.4 with the signal package.</div>
+  <details class="listing"><summary>fldi_processing.m (full listing)</summary><pre class="code" data-src="../assets/matlab/fldi_processing.m">Loading…</pre></details>
+  <p>Download: <a href="../assets/matlab/schlieren_processing.m" download>schlieren_processing.m</a> · <a href="../assets/matlab/fldi_processing.m" download>fldi_processing.m</a> (<a href="../assets/matlab/README.md">all scripts</a>).</p>
+</div>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 17.9</span>Worked examples</h2></div>
+<div class="tabs">
+  <div class="tablist"><span class="tab-title">Worked examples</span>
+    <button>Ex 17.1 · Schlieren contrast</button><button>Ex 17.2 · Camera</button><button>Ex 17.3 · FLDI response</button><button>Ex 17.4 · FLDI density</button></div>
+  <div class="panel" id="ex1">
+    <p>A z-type system has a second mirror of focal length f₂ and an unobstructed source height a. Light crosses a two-dimensional density gradient over a length L. Find the deflection, the contrast and the gradient that saturates the image.</p>
+    <div class="given"><label>f₂ (m)<input type="number" id="e1f" value="2" step="any"></label><label>a (mm)<input type="number" id="e1a" value="0.8" step="any"></label><label>L (mm)<input type="number" id="e1L" value="40" step="any"></label><label>∂ρ/∂y (kg/m⁴)<input type="number" id="e1g" value="3" step="any"></label></div>
+    <div id="e1out"></div>
+  </div>
+  <div class="panel" id="ex2">
+    <p>Waves of frequency f convect at c past a camera running at frame rate F with exposure τ. Find the apparent frequency, the blur and the contrast kept.</p>
+    <div class="given"><label>f (kHz)<input type="number" id="e2f" value="250" step="any"></label><label>c (m/s)<input type="number" id="e2c" value="780" step="any"></label><label>F (kfps)<input type="number" id="e2F" value="400" step="any"></label><label>τ (ns)<input type="number" id="e2t" value="1000" step="any"></label></div>
+    <div id="e2out"></div>
+  </div>
+  <div class="panel" id="ex3">
+    <p>An FLDI with beam separation Δx and waist w₀ (λ = 532 nm) looks at waves of frequency f convecting at U. Find its response, the first null and the Rayleigh range.</p>
+    <div class="given"><label>Δx (μm)<input type="number" id="e3x" value="150" step="any"></label><label>w₀ (μm)<input type="number" id="e3w" value="40" step="any"></label><label>f (kHz)<input type="number" id="e3f" value="250" step="any"></label><label>U (m/s)<input type="number" id="e3U" value="780" step="any"></label></div>
+    <div id="e3out"></div>
+  </div>
+  <div class="panel" id="ex4">
+    <p>The FLDI detector reads V. Calibration gave V<sub>max</sub> and V<sub>min</sub>. With λ = 532 nm and a disturbed length L, find the phase and the density difference.</p>
+    <div class="given"><label>V (V)<input type="number" id="e4V" value="1.16" step="any"></label><label>V<sub>max</sub> (V)<input type="number" id="e4a" value="2" step="any"></label><label>V<sub>min</sub> (V)<input type="number" id="e4b" value="0.2" step="any"></label><label>L (mm)<input type="number" id="e4L" value="20" step="any"></label></div>
+    <div id="e4out"></div>
+  </div>
+</div>
+
+<div class="prose"><h2 id="check"><span class="sec">Section 17.10</span>Self-check</h2></div>
+<div id="quiz"></div>
+
+<div class="prose"><h2 id="summary"><span class="sec">Summary</span>Key equations</h2></div>
+<div class="keyeq">
+  <div><h4>Gladstone–Dale and deflection</h4>
+    $$n - 1 = K\rho,\quad \varepsilon_y = KL\frac{\partial\rho}{\partial y}$$</div>
+  <div><h4>Schlieren contrast</h4>
+    $$\frac{\Delta I}{I} = \frac{f_2\varepsilon}{a},\quad \varepsilon_\text{max} \approx \frac{a}{f_2}$$</div>
+  <div><h4>FLDI phase</h4>
+    $$\Delta\phi = \frac{2\pi K}{\lambda}\int\Delta\rho\,dz,\quad V = \bar V + V_a\sin\Delta\phi$$</div>
+  <div><h4>FLDI response</h4>
+    $$|H| = \left|2\sin\frac{k\Delta x}{2}\right|e^{-k^2w^2/8},\quad z_R = \frac{\pi w_0^2}{\lambda}$$</div>
+</div>
+</main>
+<script src="../assets/js/gasdyn.js"></script>
+<script src="../assets/js/hyper.js"></script>
+<script src="../assets/js/signal.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script>
+(function () {
+  const K = SIG.GLADSTONE_AIR;
+  const sinc = x => (Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
+
+  // ---------- 1: schlieren ----------
+  UI.wire("#lab1", () => {
+    const f2 = UI.val("sf"), a = UI.val("sa") / 1000, L = UI.val("sL") / 1000, gr = UI.val("sg"), noise = UI.val("sn") / 100;
+    const eps = SIG.schlierenAngle(gr, L), C = f2 * eps / a, gsat = a / (f2 * K * L), gmin = noise * a / (f2 * K * L);
+    const gg = UI.logspace(0.01, 1000, 300);
+    UI.plot("#plot1", { xlabel: "Density gradient (kg/m⁴)", ylabel: "Contrast ΔI/I", logx: true, logy: true, xlim: [0.01, 1000], ylim: [1e-4, 3], h: 320,
+      bands: [{ x0: 0.01, x1: Math.max(0.0101, Math.min(1000, gmin)), label: "below noise" }],
+      series: [{ x: gg, y: gg.map(g => Math.min(1, f2 * SIG.schlierenAngle(g, L) / a)), c: 1 }], points: [{ x: gr, y: Math.min(1, C), c: 3, label: "your gradient" }],
+      vlines: [{ x: gsat, label: "saturates", c: 3 }] });
+    UI.readout("#ro1", [["Deflection ε (μrad)", eps * 1e6], ["Contrast ΔI/I (%)", 100 * C, C >= 1 ? "saturated" : ""], ["Sensitivity f₂/a", f2 / a], ["Smallest visible gradient (kg/m⁴)", gmin], ["Saturating gradient (kg/m⁴)", gsat], ["Signal / noise", C / noise]]);
+    UI.live("#lab1", C >= 1 ? "saturated" : C < noise ? "lost in the noise" : `contrast ${(100 * C).toFixed(1)}%`);
+  });
+
+  // ---------- 2: camera ----------
+  UI.wire("#lab2", () => {
+    const f = UI.val("cf") * 1e3, U = UI.val("cU"), F = UI.val("cr") * 1e3, tau = UI.val("ce") * 1e-9, px = UI.val("cp") / 1000;
+    const lam = U / f, keep = Math.abs(sinc(f * tau)), fa = SIG.alias(f, F), ppw = lam / px;
+    const ff = UI.linspace(1e3, 1.2e6, 500);
+    UI.plot("#plot2", { xlabel: "Frequency (kHz)", ylabel: "Contrast kept by the exposure", xlim: [0, 1200], ylim: [0, 1.05], h: 300,
+      series: [{ x: ff.map(x => x / 1e3), y: ff.map(x => Math.abs(sinc(x * tau))), c: 1 }], vlines: [{ x: f / 1e3, label: "wave", c: 3 }, { x: F / 2e3, label: "Nyquist", c: 6 }] });
+    const st = document.getElementById("status2"), probs = [];
+    if (f > F / 2) probs.push(`aliased to ${(fa / 1e3).toFixed(0)} kHz`);
+    if (keep < 0.7) probs.push("exposure washes out the waves");
+    if (ppw < 4) probs.push(ppw < 2 ? "wavelength not resolved by the pixels" : "fewer than 4 pixels per wavelength");
+    st.className = "status " + (probs.length ? "bad" : "good");
+    st.textContent = probs.length ? "Problem: " + probs.join("; ") + "." : "Good: resolved in time and space, and frozen by the exposure.";
+    UI.readout("#ro2", [["Wavelength (mm)", lam * 1000], ["Pixels per wavelength", ppw], ["Blur during exposure (mm)", U * tau * 1000], ["Blur (wavelengths)", U * tau / lam], ["Contrast kept", keep], ["Apparent frequency (kHz)", fa / 1e3], ["Frames per wave period", F / f]]);
+    UI.live("#lab2", probs.length ? probs[0] : "settings OK");
+  });
+
+  // ---------- 3: FLDI response vs frequency ----------
+  UI.wire("#lab3", () => {
+    const dx = UI.val("fx") * 1e-6, w0 = UI.val("fw") * 1e-6, U = UI.val("fU"), z = UI.val("fz") / 1000, lam = +UI.seg("fl") * 1e-9;
+    const zR = SIG.rayleigh(w0, lam), wz = SIG.beamW(w0, z, zR), ff = UI.logspace(1e3, 2e7, 500), H = (f, w) => SIG.fldiH(2 * Math.PI * f / U, dx, w);
+    UI.plot("#plot3", { xlabel: "Frequency (Hz)", ylabel: "|H|", logx: true, xlim: [1e3, 2e7], ylim: [0, 2.05], h: 320, legend: "tl", legendWidth: 170,
+      series: [{ x: ff, y: ff.map(f => H(f, w0)), c: 1, label: "at the focus" }, { x: ff, y: ff.map(f => H(f, wz)), c: 3, label: `at z = ${(z * 1000).toFixed(0)} mm` }],
+      vlines: [{ x: U / dx, label: "first null U/Δx", c: 6 }] });
+    let fpk = 0, hpk = 0; ff.forEach(f => { const h = H(f, w0); if (h > hpk) { hpk = h; fpk = f; } });
+    UI.readout("#ro3", [["Rayleigh range z_R (mm)", zR * 1000], ["Beam radius at z (μm)", wz * 1e6], ["First null (MHz)", U / dx / 1e6], ["Peak response at (kHz)", fpk / 1e3], ["|H| at 250 kHz, focus", H(250e3, w0)], ["|H| at 250 kHz, at z", H(250e3, wz)]]);
+    UI.live("#lab3", `null at ${(U / dx / 1e6).toFixed(2)} MHz`);
+  });
+
+  // ---------- 4: sensitive region ----------
+  UI.wire("#lab4", () => {
+    const dx = UI.val("gx") * 1e-6, w0 = UI.val("gw") * 1e-6, Lw = UI.val("gL") / 1000, lam = 532e-9, k = 2 * Math.PI / Lw, zR = SIG.rayleigh(w0, lam);
+    const zz = UI.linspace(-100e-3, 100e-3, 801), H0 = SIG.fldiH(k, dx, w0), r = zz.map(z => SIG.fldiH(k, dx, SIG.beamW(w0, z, zR)) / H0);
+    // half-width where the relative response drops to 0.5: k² w² / 8 = ln 2 + k² w0²/8
+    const w50 = Math.sqrt(8 * Math.LN2 / (k * k) + w0 * w0), z50 = zR * Math.sqrt(Math.max(0, (w50 / w0) ** 2 - 1));
+    UI.plot("#plot4", { xlabel: "Distance from focus along the beam z (mm)", ylabel: "Relative response", xlim: [-100, 100], ylim: [0, 1.05], h: 300,
+      series: [{ x: zz.map(z => z * 1000), y: r, c: 2 }], hlines: [{ y: 0.5, label: "50%", c: 6 }] });
+    UI.readout("#ro4", [["Rayleigh range z_R (mm)", zR * 1000], ["Half-response distance (mm)", z50 * 1000], ["Sensitive length, 50% (mm)", 2 * z50 * 1000], ["|H| at the focus", H0]]);
+    UI.live("#lab4", `sensitive length ≈ ${(2 * z50 * 1000).toFixed(1)} mm`);
+  });
+
+  // ---------- examples ----------
+  UI.wire("#ex1", () => {
+    const f2 = UI.val("e1f"), a = UI.val("e1a") / 1000, L = UI.val("e1L") / 1000, g = UI.val("e1g"), eps = K * L * g;
+    UI.table("#e1out", ["Quantity", "Relation used", "Result"], [["ε (μrad)", "K L ∂ρ/∂y", eps * 1e6], ["Image shift at the knife edge (μm)", "f₂ ε", f2 * eps * 1e6], ["ΔI/I", "f₂ε/a", f2 * eps / a],
+      ["Saturating gradient (kg/m⁴)", "a/(f₂ K L)", a / (f2 * K * L)]], "ex");
+  });
+  UI.wire("#ex2", () => {
+    const f = UI.val("e2f") * 1e3, c = UI.val("e2c"), F = UI.val("e2F") * 1e3, tau = UI.val("e2t") * 1e-9;
+    UI.table("#e2out", ["Quantity", "Relation used", "Result"], [["Nyquist (kHz)", "F/2", F / 2e3], ["Apparent frequency (kHz)", "|f − kF|", SIG.alias(f, F) / 1e3], ["Wavelength (mm)", "c/f", c / f * 1000],
+      ["Blur (mm)", "cτ", c * tau * 1000], ["Contrast kept", "|sin(πfτ)/(πfτ)|", Math.abs(sinc(f * tau))]], "ex");
+  });
+  UI.wire("#ex3", () => {
+    const dx = UI.val("e3x") * 1e-6, w0 = UI.val("e3w") * 1e-6, f = UI.val("e3f") * 1e3, U = UI.val("e3U"), k = 2 * Math.PI * f / U;
+    UI.table("#e3out", ["Quantity", "Relation used", "Result"], [["k (1/m)", "2πf/U", k], ["2 sin(kΔx/2)", "", 2 * Math.sin(k * dx / 2)], ["e^(−k²w₀²/8)", "", Math.exp(-k * k * w0 * w0 / 8)],
+      ["|H|", "product", SIG.fldiH(k, dx, w0)], ["First null (MHz)", "U/Δx", U / dx / 1e6], ["z_R (mm)", "πw₀²/λ", SIG.rayleigh(w0, 532e-9) * 1000]], "ex");
+  });
+  UI.wire("#ex4", () => {
+    const V = UI.val("e4V"), a = UI.val("e4a"), b = UI.val("e4b"), L = UI.val("e4L") / 1000, s = (V - (a + b) / 2) / ((a - b) / 2);
+    const ph = Math.abs(s) <= 1 ? Math.asin(s) : NaN;
+    UI.table("#e4out", ["Quantity", "Relation used", "Result"], [["V̄ (V)", "(V_max + V_min)/2", (a + b) / 2], ["V_a (V)", "(V_max − V_min)/2", (a - b) / 2], ["s", "(V − V̄)/V_a", s],
+      ["Δφ (mrad)", "sin⁻¹ s", Math.abs(s) <= 1 ? ph * 1000 : "wrapped: not valid"], ["Δρ (kg/m³)", "λΔφ/(2πKL)", Math.abs(s) <= 1 ? 532e-9 * ph / (2 * Math.PI * K * L) : "—"]], "ex");
+  });
+
+  UI.quiz("#quiz", [
+    { q: "A schlieren image responds to…", opts: ["the density", "the first derivative of density across the knife edge", "the second derivative of density", "the temperature only"], a: 1, why: "The knife edge converts the ray deflection ε ∝ ∂ρ/∂y into intensity. Shadowgraph responds to the second derivative; interferometry to ρ itself." },
+    { q: "To see second-mode waves (mainly axial density variations), the knife edge should be…", opts: ["horizontal", "vertical, perpendicular to the flow", "removed", "replaced by a mirror"], a: 1, why: "A vertical edge cuts the source image horizontally and shows ∂ρ/∂x, the gradient along the flow." },
+    { q: "Closing the knife edge (smaller unobstructed height a)…", opts: ["lowers sensitivity", "raises sensitivity and lowers the range before saturation", "has no effect", "removes the background"], a: 1, why: "ΔI/I = f₂ε/a. Smaller a magnifies the contrast but the image saturates at a smaller deflection a/f₂." },
+    { q: "Why divide by a reference image instead of subtracting it?", opts: ["It is faster", "Vignetting, dust and window marks multiply the light, so division removes them", "Subtraction is not allowed in MATLAB", "It increases contrast"], a: 1, why: "Fixed-pattern effects are multiplicative; I/I_ref − 1 is the relative change at each pixel." },
+    { q: "A wave at 250 kHz is filmed at 400 kfps. The video shows it at…", opts: ["250 kHz", "150 kHz", "400 kHz", "50 kHz"], a: 1, why: "Nyquist is 200 kHz; 250 kHz folds to |250 − 400| = 150 kHz. Frame rates above 500 kfps are needed." },
+    { q: "An exposure equal to one wave period…", opts: ["doubles the contrast", "averages the wave out completely", "has no effect", "only blurs shocks"], a: 1, why: "The contrast kept is |sin(πfτ)/(πfτ)|, which is zero at fτ = 1. Short light pulses freeze the waves." },
+    { q: "An FLDI measures…", opts: ["the density at one point", "the difference in integrated density between two closely spaced beams", "the velocity", "the temperature gradient"], a: 1, why: "Δφ = (2πK/λ)∫Δρ dz. It is differential, which is what gives it its spatial filtering." },
+    { q: "Why does an FLDI largely ignore the tunnel-wall boundary layers its beams cross?", opts: ["They are too cold", "Away from the focus the beams are wide and overlap, so both see nearly the same disturbance and it cancels", "The windows filter them", "They are subsonic"], a: 1, why: "The Gaussian averaging factor e^(−k²w²/8) and the common-mode cancellation kill short-wavelength disturbances away from the focus." },
+    { q: "The FLDI response has its first null when…", opts: ["the wavelength equals the beam waist", "the disturbance wavelength equals the beam separation Δx", "f = U/w₀", "the phase is π/2"], a: 1, why: "2 sin(kΔx/2) = 0 when kΔx = 2π, i.e. f = U/Δx." },
+    { q: "Converting FLDI phase to density needs L. What is it?", opts: ["The tunnel width", "The length of disturbed flow along the beam that contributes, which depends on the flow and is the largest uncertainty", "The focal length", "The beam separation"], a: 1, why: "Δρ = λΔφ/(2πKL). State the L you used; when it is uncertain, report the phase or Δρ·L." },
+  ]);
+})();
+</script>
+</body>
+</html>
