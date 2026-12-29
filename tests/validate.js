@@ -61,5 +61,22 @@ check("equilibrium-glide range, 7.6 km/s → 0.3 km/s, L/D = 1 (km)", HY.glideRa
 check("N2 normal boiling point", HY.pSatN2(77.355), 101325, 1e-6);
 check("Mach 6, p0 = 1 MPa: minimum T0 against liquefaction (K)", HY.minT0Liquefaction(6, 1e6).T0min, 421, 0.01);
 
+// --- signal processing (Lessons 16–18); reference values from GNU Octave 8.4 pwelch/cpsd and closed forms
+{ const SIG = require("../assets/js/signal.js"), r = SIG.rng(7), fs = 1e6, x = [];
+  for (let i = 0; i < 4096; i++) x.push(Math.sin(2 * Math.PI * 1.2e5 * i / fs) + 0.3 * r.n() + 0.2);
+  const w = SIG.welch(x, fs, 256, 0.5);
+  check("Welch PSD bin 31 (Octave pwelch 7.7828e-5)", w.P[31], 7.7828e-5, 1e-3);
+  check("Welch PSD bin 128 (Octave pwelch 7.8404e-8)", w.P[128], 7.8404e-8, 1e-3);
+  const y = x.map((v, i) => (i >= 3 ? x[i - 3] : 0)), c = SIG.cross(x, y, fs, 256, 0.5);
+  check("cross-spectrum phase of a 120 kHz tone delayed 3 samples", c.phase[31], -2 * Math.PI * 1.2e5 * 3 / fs, 2e-3);
+  const n = 4096, z = Array.from({ length: n }, (_, i) => Math.sin(2 * Math.PI * 64 * i / n)), wz = SIG.welch(z, n, 1024, 0.5);
+  check("Parseval: band power of a unit sine = 1/2", SIG.bandpower(wz.f, wz.P, 50, 80), 0.5, 1e-3);
+  check("alias of 1.3 MHz at 2 MS/s (kHz)", SIG.alias(1.3e6, 2e6) / 1e3, 700, 1e-12);
+  check("Hann ENBW (bins)", SIG.enbw(SIG.hann(4096)), 1.5, 1e-3);
+  const e = Math.sqrt(1320 * 1340 * 0.25), t = Array.from({ length: 201 }, (_, i) => i * 0.005), T = t.map(tt => SIG.stepRise(1500, tt, e)), q = SIG.cookFelderman(t, T, e);
+  check("Cook–Felderman returns a step heat flux (W/m²)", q[200], 1500, 0.01);
+  check("Planck: σT⁴/π equals the integral over 0.5–1000 μm at 300 K", SIG.band(300, 0.5, 1000, 20000), SIG.SIGMA * 300 ** 4 / Math.PI, 2e-3);
+  check("FLDI response is zero at kΔx = 2π", SIG.fldiH(2 * Math.PI / 150e-6, 150e-6, 10e-6), 0, 1e-12 / 1e-9); }
+
 console.log(`\n${n - fails} of ${n} checks passed`);
 process.exit(fails ? 1 : 0);

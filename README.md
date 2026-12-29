@@ -25,6 +25,9 @@ Interactive lessons and calculators for compressible aerodynamics and hypersonic
 | 13 | Atmospheric Entry | Allen–Eggers vs simulation; equilibrium glide; entry corridor; heating trade-off; trajectory simulator |
 | 14 | Hypersonic Air-Breathing Propulsion | ramjet vs scramjet; Heiser–Pratt cycle with T–s diagram; Isp vs Mach; flight corridor; inlets |
 | 15 | Hypersonic Ground Testing | flight vs tunnel similarity; liquefaction; Ludwieg tube (BAM6QT-like); shock-tube x–t diagram; thin-film gauges |
+| 16 | Data Acquisition & Pressure Measurements | aliasing and anti-alias filters; ADC resolution; Ludwieg-tube run conditions; Welch PSD; cross-spectrum phase speed (MATLAB scripts) |
+| 17 | Schlieren, Shadowgraph & FLDI | schlieren sensitivity; camera frame rate and exposure; FLDI transfer function and sensitive region (MATLAB scripts) |
+| 18 | IR Thermography & Heat-Flux Reduction | Planck bands and emissivity error; semi-infinite wall check; Cook–Felderman with noise; Stanton number (MATLAB scripts) |
 
 **Calculators:** isentropic flow, normal shock, oblique shock, Prandtl–Meyer, Rayleigh flow, Fanno flow, the 1976 U.S. Standard Atmosphere, supersonic wind tunnel, conical flow (Taylor–Maccoll), Newtonian aerodynamics, equilibrium air and real-gas shock, aeroheating, entry trajectory, ramjet/scramjet cycle, and shock tube / Ludwieg tube / liquefaction. Each takes any one known quantity, and most can generate a table and download it as CSV.
 
@@ -41,6 +44,9 @@ assets/js/hyper.js    hypersonic physics: Newtonian, cones, equilibrium air, hea
 tests/validate.js     checks against published values: node tests/validate.js
 assets/js/ui.js       top bar, γ selector, theme, plotting, lesson list
 assets/js/calc.js     shared "enter any one quantity" calculator builder
+assets/js/signal.js   FFT, Welch spectra, Cook–Felderman, Planck, FLDI response (Lessons 16–18)
+assets/matlab/        MATLAB data-reduction scripts for Lessons 16–18 (see its README)
+aae334/               AAE 334 Review, a separate study site that shares the code (own nav; not linked from here)
 assets/css/style.css
 assets/vendor/katex/  KaTeX 0.16.9 for equations (MIT)
 ```

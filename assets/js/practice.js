@@ -401,6 +401,97 @@
     ],
   };
 
+
+  // ---------- Lesson 16: data acquisition ----------
+  const SG = () => window.SIG;  // signal.js, loaded by the Lesson 16–18 pages
+  BANK["data-acquisition"] = {
+    numeric: [
+      R => { const fs = R.pick([1, 2, 2.5, 4, 5]) * 1e6, f = R.u(0.55, 2.4, 0.05) * fs, fa = SG().alias(f, fs);
+        return { q: `A component at ${f / 1e3} kHz is sampled at ${fs / 1e6} MS/s with no anti-alias filter. At what frequency does it appear in the record?`, ans: fa / 1e3, unit: "kHz",
+          sol: [["f_s/2", "Nyquist", fs / 2e3], ["k", "nearest integer to f/f_s", Math.round(f / fs)], ["f_alias", "|f − k f_s|", fa / 1e3]] }; },
+      R => { const N = R.pick([12, 14, 16]), Vr = R.pick([0.5, 1, 2, 5]), S = R.u(5, 40, 0.5), G = R.pick([1, 10, 100]), lsb = 2 * Vr / 2 ** N;
+        return { q: `A ${N}-bit digitizer with range ±${Vr} V records a sensor of ${S} mV/kPa through a gain of ${G}. What pressure (Pa) is one LSB?`, ans: lsb / (S * 1e-6 * G), unit: "Pa",
+          sol: [["LSB (V)", "2V_r/2^N", lsb], ["V per Pa", "S·G", S * 1e-6 * G], ["LSB (Pa)", "", lsb / (S * 1e-6 * G)]] }; },
+      R => { const fc = R.u(200, 800, 10) * 1e3, n = R.pick([2, 4, 6, 8]), f = R.u(1.2, 4, 0.1) * fc, H = SG().butterMag(f, fc, n);
+        return { q: `An order-${n} Butterworth low-pass has its cutoff at ${fc / 1e3} kHz. What is its attenuation (dB, as a positive number) at ${f / 1e3} kHz?`, ans: -20 * Math.log10(H), unit: "dB",
+          sol: [["|H|", "1/√(1 + (f/f_c)^(2n))", H], ["attenuation", "−20 log₁₀|H|", -20 * Math.log10(H)]] }; },
+      R => { const pi = R.u(0.3, 1.4, 0.05) * 1e6, Ti = R.u(400, 470, 1), r = R.u(0.8, 0.98, 0.01), T0 = SG().T0fromP0(r * pi, pi, Ti);
+        return { q: `A Ludwieg tube starts at p_i = ${pi / 1e6} MPa and T_i = ${Ti} K. During the analysis window p₀ = ${(r * pi / 1e6).toFixed(3)} MPa. Find T₀.`, ans: T0, unit: "K",
+          sol: [["p₀/p_i", "", r], ["T₀", "T_i (p₀/p_i)^((γ−1)/γ)", T0]] }; },
+      R => { const fs = R.pick([2, 4, 5, 10]) * 1e6, N = R.pick([1024, 2048, 4096, 8192]);
+        return { q: `Welch's method with segments of N = ${N} samples at f_s = ${fs / 1e6} MS/s. What is the bin width Δf?`, ans: fs / N, unit: "Hz",
+          sol: [["Δf", "f_s/N", fs / N]] }; },
+      R => { const dx = R.u(5, 40, 0.5) / 1000, tau = R.u(5, 60, 0.5) * 1e-6;
+        return { q: `The cross-correlation of two sensors ${dx * 1000} mm apart peaks at a delay of ${tau * 1e6} μs. What is the phase speed?`, ans: dx / tau, unit: "m/s",
+          sol: [["c", "Δx/τ", dx / tau]] }; },
+      R => { const P = R.u(1, 9, 0.1) * 1e-10, f1 = R.pick([100, 150, 200]) * 1e3, B = R.pick([100, 150, 200]) * 1e3, A = Math.sqrt(P * B);
+        return { q: `A PSD of p'/p̄ is flat at ${P.toExponential(1)} 1/Hz between ${f1 / 1e3} and ${(f1 + B) / 1e3} kHz and negligible elsewhere. What is the band rms of p'/p̄, in percent?`, ans: 100 * A, unit: "%",
+          sol: [["variance", "∫P df = P·B", P * B], ["rms", "√(variance)", A]] }; },
+    ],
+    concept: [
+      { q: "The first frequency above Nyquist that folds onto the cutoff f_c of the anti-alias filter is…", opts: ["f_c", "f_s − f_c", "2f_c", "f_s + f_c"], a: 1, why: "A tone at f_s − f_c aliases to f_c, so the filter must attenuate enough there." },
+      { q: "An analysis window for a spectrum in a Ludwieg tube should be…", opts: ["the whole run", "inside one cycle, after the start-up transient", "only the pre-trigger data", "exactly one second long"], a: 1, why: "p₀ and Re step down every cycle, and the second-mode frequency moves with them." },
+      { q: "Comparing spectral peak heights between analyses with different segment lengths is…", opts: ["fine", "misleading; compare band-integrated amplitudes", "required", "only valid for Hann windows"], a: 1, why: "A narrowband peak's height depends on Δf and the window; its integral does not." },
+      { q: "A no-flow spectrum from the pre-trigger data tells you…", opts: ["the Mach number", "the electronic and sensor noise floor", "the second-mode frequency", "the phase speed"], a: 1, why: "Anything in the run spectrum not above that floor is not a flow signal." },
+    ],
+  };
+
+  // ---------- Lesson 17: optical diagnostics ----------
+  BANK["optical-diagnostics"] = {
+    numeric: [
+      R => { const L = R.u(10, 150, 1) / 1000, g = R.u(0.5, 30, 0.5), eps = 2.26e-4 * L * g;
+        return { q: `Light crosses a 2-D density gradient of ${g} kg/m⁴ over L = ${L * 1000} mm (K = 2.26×10⁻⁴ m³/kg). Find the deflection angle in μrad.`, ans: eps * 1e6, unit: "μrad",
+          sol: [["ε", "K L ∂ρ/∂y", eps]] }; },
+      R => { const f2 = R.u(1, 3, 0.1), a = R.u(0.2, 2, 0.05) / 1000, eps = R.u(5, 200, 1) * 1e-6, C = f2 * eps / a;
+        return { q: `A schlieren system has f₂ = ${f2} m and an unobstructed source height a = ${(a * 1000).toFixed(2)} mm. What contrast ΔI/I (in %) does a deflection of ${(eps * 1e6).toFixed(0)} μrad produce (assume it does not saturate)?`, ans: 100 * C, unit: "%",
+          sol: [["ΔI/I", "f₂ε/a", C]] }; },
+      R => { const U = R.u(300, 1200, 10), dx = R.u(50, 500, 10) * 1e-6;
+        return { q: `An FLDI has beam separation Δx = ${(dx * 1e6).toFixed(0)} μm. For disturbances convecting at ${U} m/s, at what frequency is its first null?`, ans: U / dx / 1e6, unit: "MHz",
+          sol: [["f_null", "U/Δx", U / dx]] }; },
+      R => { const w0 = R.u(5, 50, 1) * 1e-6, lam = R.pick([532e-9, 633e-9]), zR = Math.PI * w0 * w0 / lam;
+        return { q: `A Gaussian beam with waist radius ${(w0 * 1e6).toFixed(0)} μm at λ = ${(lam * 1e9).toFixed(0)} nm. Find its Rayleigh range.`, ans: zR * 1000, unit: "mm",
+          sol: [["z_R", "πw₀²/λ", zR]] }; },
+      R => { const f = R.u(50, 400, 5) * 1e3, tau = R.u(0.1, 3, 0.05) * 1e-6, x = Math.PI * f * tau, k = Math.abs(Math.sin(x) / x);
+        return { q: `A wave at ${f / 1e3} kHz is imaged with a ${(tau * 1e6).toFixed(2)} μs exposure. What fraction of its contrast survives?`, ans: k, unit: "",
+          sol: [["πfτ", "", x], ["kept", "|sin(πfτ)/(πfτ)|", k]] }; },
+      R => { const Va = R.u(0.3, 1.5, 0.05), s = R.u(0.01, 0.3, 0.01), lam = 532e-9, L = R.u(5, 50, 1) / 1000, ph = Math.asin(s), dr = lam * ph / (2 * Math.PI * 2.26e-4 * L);
+        return { q: `An FLDI at quadrature has V_a = ${Va} V. The signal deviates by ${(s * Va).toFixed(3)} V from the mean. With λ = 532 nm and L = ${L * 1000} mm, find Δρ (in 10⁻⁴ kg/m³).`, ans: dr * 1e4, unit: "×10⁻⁴ kg/m³",
+          sol: [["s", "ΔV/V_a", s], ["Δφ", "sin⁻¹ s", ph], ["Δρ", "λΔφ/(2πKL)", dr]] }; },
+    ],
+    concept: [
+      { q: "Shadowgraph is most sensitive to…", opts: ["ρ", "∂ρ/∂y", "∂²ρ/∂y²", "temperature"], a: 2, why: "The intensity change on the screen depends on how the deflection changes across the image: the second derivative." },
+      { q: "Why does an axisymmetric model complicate schlieren interpretation?", opts: ["It is curved", "The signal integrates along the whole beam path, including both sides of the model", "Schlieren does not work on cones", "Cones have no boundary layer"], a: 1, why: "Every optical line-of-sight method integrates; the effective L is the chord through the disturbed region." },
+      { q: "Pulsed lasers as schlieren sources freeze the flow but add…", opts: ["aliasing", "speckle and diffraction artifacts from their coherence", "infrared noise", "nothing"], a: 1, why: "Coherent light produces speckle; LEDs are often preferred, or the laser light is diffused." },
+      { q: "An FLDI spectrum should be corrected for the transfer function…", opts: ["at all frequencies", "only well below the first null, where |H| is not small", "never", "only above the null"], a: 1, why: "Dividing by a near-zero |H|² blows up noise." },
+    ],
+  };
+
+  // ---------- Lesson 18: IR thermography ----------
+  BANK["ir-thermography"] = {
+    numeric: [
+      R => { const m = R.pick([["PEEK", 1320, 1340, 0.25], ["Macor", 2520, 790, 1.46], ["fused quartz", 2200, 740, 1.38]]), q = R.u(0.5, 20, 0.5) * 1000, t = R.u(0.2, 4, 0.1), e = Math.sqrt(m[1] * m[2] * m[3]), dT = 2 * q * Math.sqrt(t) / (Math.sqrt(Math.PI) * e);
+        return { q: `A ${m[0]} wall (ρ = ${m[1]}, c = ${m[2]}, k = ${m[3]} SI) sees a constant ${q / 1000} kW/m² for ${t} s. Find the surface temperature rise.`, ans: dT, unit: "K",
+          sol: [["e", "√(ρck)", e], ["ΔT", "2q√t/(√π e)", dT]] }; },
+      R => { const d = R.u(2, 15, 0.5) / 1000, a = 0.25 / (1320 * 1340), t = d * d / (16 * a);
+        return { q: `A PEEK wall (α = ${a.toExponential(2)} m²/s) is ${d * 1000} mm thick. Using δ = 4√(αt), for how long is it semi-infinite?`, ans: t, unit: "s",
+          sol: [["t", "d²/(16α)", t]] }; },
+      R => { const T = R.u(250, 900, 5);
+        return { q: `At what wavelength does a blackbody at ${T} K emit its peak spectral radiance?`, ans: 2897.77 / T, unit: "μm", sol: [["λ_peak", "2898/T", 2897.77 / T]] }; },
+      R => { const p0 = R.u(0.3, 1.4, 0.05) * 1e6, T0 = R.u(410, 460, 1), q = R.u(0.5, 8, 0.1) * 1000, Tw = R.u(298, 310, 1), M = 6, T = T0 / 8.2, p = p0 / Math.pow(8.2, 3.5), rho = p / (287.05 * T), U = M * Math.sqrt(1.4 * 287.05 * T), St = q / (rho * U * 1004.5 * (T0 - Tw));
+        return { q: `Mach 6, p₀ = ${p0 / 1e6} MPa, T₀ = ${T0} K. A gauge reads ${q / 1000} kW/m² at T_w = ${Tw} K. Find St = q/(ρ∞U∞c_p(T₀ − T_w)), in units of 10⁻⁴.`, ans: St * 1e4, unit: "×10⁻⁴",
+          sol: [["T∞", "T₀/(1 + 0.2M²)", T], ["ρ∞", "p/(RT)", rho], ["U∞", "M√(γRT)", U], ["St", "", St]] }; },
+      R => { const eps = R.u(0.8, 0.98, 0.01), tau = R.u(0.7, 0.95, 0.01), S = R.u(5000, 9000, 10), Sa = R.u(3000, 4500, 10), Sbb = (S - (1 - tau) * Sa - tau * (1 - eps) * Sa) / (tau * eps);
+        return { q: `The camera reads S = ${S} counts. The surroundings give S_bb(T_a) = ${Sa} counts. With ε = ${eps} and window transmittance τ = ${tau}, what blackbody signal S_bb(T) does the model correspond to?`, ans: Sbb, unit: "counts",
+          sol: [["S_bb(T)", "[S − (1−τ)S_a − τ(1−ε)S_a]/(τε)", Sbb]] }; },
+    ],
+    concept: [
+      { q: "Doubling the run time multiplies a semi-infinite wall's surface temperature rise (constant q) by…", opts: ["2", "√2", "4", "1"], a: 1, why: "ΔT ∝ √t." },
+      { q: "Viewing a PEEK surface at a grazing angle (say 80° from the normal) makes it read…", opts: ["hot", "cold, because emissivity falls at large angles", "unchanged", "negative"], a: 1, why: "Dielectric emissivity is roughly constant to ~60°, then drops." },
+      { q: "Germanium windows are a good choice for…", opts: ["visible cameras", "LWIR cameras", "UV light", "X-rays"], a: 1, why: "Ge transmits roughly 2–14 μm; it is opaque in the visible." },
+      { q: "A laminar Stanton number on a sharp cone falls with distance roughly as…", opts: ["x", "x^(−1/2)", "x^(−0.2)", "constant"], a: 1, why: "St ∝ Re_x^(−1/2) for a laminar boundary layer." },
+    ],
+  };
+
   // =====================================================================================
   // Rendering
   // =====================================================================================
