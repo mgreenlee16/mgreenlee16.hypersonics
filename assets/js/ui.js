@@ -64,6 +64,15 @@
     { slug: "hypersonic-testing", n: 15, title: "Hypersonic Ground Testing",
       blurb: "Duplication versus simulation, liquefaction and heated tunnels, Ludwieg tubes and quiet tunnels (BAM6QT), shock tubes and reflected-shock tunnels, and high-speed instrumentation.",
       tags: ["5 interactives", "worked examples", "self-check"] },
+    { slug: "data-acquisition", n: 16, title: "Data Acquisition & Pressure Measurements",
+      blurb: "Sampling, aliasing and anti-alias filters, ADC resolution, PCB and Kulite sensors and their calibration, run conditions from the reservoir pressure, and spectra, amplitudes and phase speeds in MATLAB.",
+      tags: ["5 interactives", "MATLAB", "self-check"] },
+    { slug: "optical-diagnostics", n: 17, title: "Schlieren, Shadowgraph & FLDI",
+      blurb: "Light deflection by density gradients, z-type schlieren sensitivity, cameras and exposure, focused laser differential interferometry and its transfer function, and image and FLDI processing in MATLAB.",
+      tags: ["4 interactives", "MATLAB", "self-check"] },
+    { slug: "ir-thermography", n: 18, title: "IR Thermography & Heat-Flux Reduction",
+      blurb: "Planck radiation and camera bands, emissivity, windows and calibration, semi-infinite conduction, Cook–Felderman heat flux, Stanton numbers, TSP, and an IR reduction pipeline in MATLAB.",
+      tags: ["4 interactives", "MATLAB", "self-check"] },
   ];
   const CALCS = [
     { slug: "isentropic", kicker: "Isentropic flow", title: "Isentropic Flow", blurb: "M, p₀/p, T₀/T, ρ₀/ρ, A/A*, Mach angle and ν from any one of them." },
@@ -83,6 +92,9 @@
     { slug: "shock-tube", kicker: "Experiment", title: "Shock Tube & Hypersonic Tunnel", blurb: "Shock-tube and reflected-shock conditions, Ludwieg-tube run time, and the reservoir temperature needed to avoid liquefaction." },
   ];
   const GLYPH = {
+    "data-acquisition": '<path d="M6 34 Q16 10 26 34 T46 34 T66 34 T86 34" class="fan" style="fill:none"/><g class="accfill"><circle cx="11" cy="25" r="3"/><circle cx="31" cy="42" r="3"/><circle cx="51" cy="26" r="3"/><circle cx="71" cy="42" r="3"/></g><path d="M104 54 L104 14 M104 54 L174 54" class="body" style="fill:none"/><path d="M106 50 L120 40 L128 18 L134 44 L146 46 L172 50" class="shock" style="fill:none;stroke-width:1.6"/><text x="6" y="60" class="small">sample · PSD</text>',
+    "optical-diagnostics": '<circle cx="20" cy="32" r="4" class="hotfill"/><path d="M24 32 L60 14 M24 32 L60 50" class="fan"/><path d="M60 10 Q66 32 60 54" class="body" style="fill:none;stroke-width:2"/><path d="M60 14 L120 14 M60 50 L120 50" class="fan"/><path d="M84 24 q8 -6 16 0 q8 6 16 0" class="shock" style="fill:none;stroke-width:1.4"/><path d="M120 10 Q126 32 120 54" class="body" style="fill:none;stroke-width:2"/><path d="M120 14 L160 32 L120 50" class="fan"/><rect x="158" y="24" width="4" height="16" class="accfill"/><text x="6" y="60" class="small">z-type schlieren</text>',
+    "ir-thermography": '<path d="M10 46 L110 30 L110 46 Z" class="body"/><defs><linearGradient id="irg" x1="0" x2="1"><stop offset="0" stop-color="var(--cool)"/><stop offset=".6" stop-color="var(--cool)"/><stop offset=".8" stop-color="var(--hot)"/><stop offset="1" stop-color="var(--hot)"/></linearGradient></defs><path d="M10 46 L110 30 L110 46 Z" fill="url(#irg)" opacity=".8"/><rect x="140" y="8" width="30" height="20" rx="3" class="body"/><path d="M140 18 L112 34" class="fan"/><text x="10" y="60" class="small">q from T(t)</text>',
     isentropic: '<path d="M10 22 Q60 22 90 32 T170 42" class="fan"/><path d="M10 42 Q60 42 90 32 T170 22" class="fan"/><text x="12" y="58" class="small">p, T, M</text><text x="120" y="58" class="small">p₀, T₀</text>',
     "normal-shock": '<line x1="90" y1="6" x2="90" y2="56" class="shock"/><text x="18" y="35" class="label">M₁ > 1</text><text x="110" y="35" class="label">M₂ < 1</text>',
     "oblique-shock": '<path d="M20 52 L80 52 L170 20 L170 52 Z" class="body"/><line x1="80" y1="52" x2="160" y2="4" class="shock"/><text x="14" y="30" class="label">M₁</text>',
@@ -485,5 +497,19 @@
     const add = (src, then) => { const s = document.createElement("script"); s.src = ROOT + src; if (then) s.onload = s.onerror = then; document.body.append(s); };
     add("assets/js/extras.js", () => add("assets/js/practice.js"));
   }
-  document.addEventListener("DOMContentLoaded", () => { loadPractice(); buildPager(); buildFooter(); loadMath(); });
+  // Code listings: <pre class="code" data-src="..."> is filled from the file; every listing gets a Copy button.
+  function initCode() {
+    document.querySelectorAll("pre.code").forEach(pre => {
+      const box = document.createElement("div");
+      box.className = "codebox";
+      pre.replaceWith(box); box.append(pre);
+      const btn = document.createElement("button");
+      btn.className = "copy"; btn.textContent = "Copy";
+      btn.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(pre.textContent).then(() => { btn.textContent = "Copied"; setTimeout(() => (btn.textContent = "Copy"), 1200); }); };
+      box.append(btn);
+      if (pre.dataset.src) fetch(pre.dataset.src).then(r => (r.ok ? r.text() : Promise.reject())).then(t => { pre.textContent = t; })
+        .catch(() => { pre.textContent = "Could not load " + pre.dataset.src + ". Download it from the link above."; });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", () => { initCode(); loadPractice(); buildPager(); buildFooter(); loadMath(); });
 })();

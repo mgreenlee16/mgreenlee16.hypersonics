@@ -395,3 +395,15 @@ ul.checklist li { margin: .25rem 0; }
 .selfcheck details > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .9rem; }
 .deriv { border-left: 3px solid var(--accent-2); padding: .2rem 0 .2rem 1rem; margin: 1rem 0; }
 .deriv > b:first-child { display: block; font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-2); margin-bottom: .2rem; }
+
+/* ---------- code listings (MATLAB) ---------- */
+.codebox { position: relative; margin: 1rem 0; }
+.codebox pre, pre.code {
+  background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+  padding: .8rem 1rem; overflow-x: auto; font-family: var(--mono); font-size: .8rem; line-height: 1.5; tab-size: 4; margin: 0;
+}
+.codebox .copy { position: absolute; top: .4rem; right: .4rem; font-size: .72rem; padding: .15rem .55rem; }
+.codebox .cm { color: var(--muted); }
+details.listing { margin: 1rem 0; border: 1px solid var(--border); border-radius: 10px; padding: .4rem .8rem; background: var(--surface); }
+details.listing summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+details.listing[open] summary { margin-bottom: .5rem; }

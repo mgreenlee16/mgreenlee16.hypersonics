@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data Acquisition &amp; Pressure Measurements · Learn Hypersonics</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-root="../" data-section="lessons" data-lesson="data-acquisition" data-gamma="off">
+<main>
+<div class="prose">
+  <div class="eyebrow">Lesson 16 · Part VII</div>
+  <h1>Data Acquisition &amp; Pressure Measurements</h1>
+  <p class="lead">A hypersonic tunnel run lasts seconds, and the instabilities you came to measure oscillate a few hundred thousand times a second. This lesson follows a pressure signal from the model surface to a number you can publish: the sensors (PCB and Kulite), the electronics, sampling and resolution, the run conditions, and the spectral analysis of the result in MATLAB. The examples use a Mach-6 Ludwieg tube such as Purdue's BAM6QT (Lesson 15), but the methods apply to any short-duration facility.</p>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#chain">The measurement chain</a></li>
+    <li><a href="#sampling">Sampling, Nyquist and aliasing</a></li>
+    <li><a href="#adc">Resolution and dynamic range</a></li>
+    <li><a href="#sensors">Pressure sensors: PCB and Kulite</a></li>
+    <li><a href="#conditions">Run conditions from the reservoir pressure</a></li>
+    <li><a href="#psd">Power spectral density</a></li>
+    <li><a href="#two">Two sensors: phase speed and coherence</a></li>
+    <li><a href="#matlab">The workflow in MATLAB</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+    <li><a href="#check">Self-check</a></li>
+    <li><a href="#summary">Key equations</a></li>
+  </ol></nav>
+
+  <h2 id="chain"><span class="sec">Section 16.1</span>The measurement chain</h2>
+  <p>Every channel is a chain: <b>sensor → signal conditioner → filter → digitizer → file → reduction</b>. Each link can limit the result, and each needs to be written down in the run log, because you will not remember the gain of channel 7 three months later.</p>
+</div>
+<div class="prose">
+<table class="data text"><thead><tr><th>Link</th><th>What it does</th><th>What to record</th></tr></thead><tbody>
+  <tr><td>Sensor</td><td>Converts pressure to charge, voltage or resistance change</td><td>Model and serial number, sensitivity from its calibration sheet, location on the model (x, azimuth)</td></tr>
+  <tr><td>Signal conditioner</td><td>Powers the sensor (ICP constant current for PCBs, bridge excitation for Kulites) and amplifies</td><td>Gain, coupling (AC or DC), excitation voltage</td></tr>
+  <tr><td>Filter</td><td>Anti-alias low-pass before the digitizer; sometimes a high-pass</td><td>Type (Butterworth, elliptic, Bessel), order, cutoff</td></tr>
+  <tr><td>Digitizer (oscilloscope or DAQ card)</td><td>Samples and quantizes the voltage</td><td>Sample rate, bits, input range, record length, trigger</td></tr>
+  <tr><td>File</td><td>Stores samples</td><td>Format and scaling (raw counts or volts), time of trigger, run number</td></tr>
+  <tr><td>Reduction</td><td>Volts → pressure → spectra and amplitudes</td><td>The script version, the analysis window, segment length, window function</td></tr>
+</tbody></table>
+<p>The trigger matters in a Ludwieg tube. The run starts when the diaphragms burst, so the usual trigger is the drop of the contraction (reservoir) pressure, or the rise of a model sensor, with several hundred milliseconds of <b>pre-trigger</b> recording so the no-flow baseline is in the same file. Record the reservoir pressure on the same digitizer as the model sensors, or at least on the same time base, so that every spectrum can be tied to the conditions at that instant.</p>
+
+  <h2 id="sampling"><span class="sec">Section 16.2</span>Sampling, Nyquist and aliasing</h2>
+  <p>A digitizer records the voltage every \(\Delta t = 1/f_s\). A sampled signal can only represent frequencies up to the <b class="term">Nyquist frequency</b> \(f_s/2\). Anything above it is not lost: it <b class="term">aliases</b>, appearing at a false frequency</p>
+  $$f_\text{alias} = \left|f - k f_s\right|,\qquad k = \text{the integer that puts } f_\text{alias} \text{ in } [0,\ f_s/2].$$
+  <p>Once a signal is sampled, an aliased component cannot be told apart from a real one. The only defense is an analog <b class="term">anti-alias filter</b> before the digitizer that removes energy above \(f_s/2\). A real filter rolls off gradually (an n-th order Butterworth falls as \(|H| = 1/\sqrt{1 + (f/f_c)^{2n}}\), 6n dB per octave), so in practice \(f_s\) is set to 2.5–5 times the highest frequency of interest and the filter cutoff just above that frequency. PCB sensors resonate above 1 MHz with a large peak; sampling at 2–10 MS/s with a filter, or at least knowing where that resonance lands, keeps it from folding into your second-mode band.</p>
+</div>
+
+<section class="lab" id="lab1">
+  <div class="lab-head"><span class="num">Interactive 1</span><span class="title">Sampling and aliasing</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="af">Signal frequency f (kHz) <output for="af"></output></label>
+      <input type="range" id="af" min="10" max="2000" step="5" value="250" data-dec="0"></div>
+    <div class="ctl"><label for="afs">Sample rate f<sub>s</sub> (MS/s) <output for="afs"></output></label>
+      <input type="range" id="afs" min="0.2" max="10" step="0.1" value="2" data-dec="1"></div>
+    <div class="ctl"><label for="afc">Anti-alias cutoff f<sub>c</sub> (kHz) <output for="afc"></output></label>
+      <input type="range" id="afc" min="50" max="2000" step="10" value="500" data-dec="0"></div>
+    <div class="ctl inline"><span>Filter order</span><div class="seg" id="an" data-value="4"><button data-value="0">none</button><button data-value="2">2</button><button data-value="4">4</button><button data-value="8">8</button></div></div>
+    <div class="presets"><span>Try</span>
+      <button data-preset='{"af":250,"afs":2,"afc":500,"an":"4"}'>Second mode at 2 MS/s</button>
+      <button data-preset='{"af":1200,"afs":2,"afc":2000,"an":"0"}'>PCB resonance folds in</button>
+      <button data-preset='{"af":1200,"afs":2,"afc":500,"an":"8"}'>…and filtered out</button>
+      <button data-preset='{"af":250,"afs":0.4,"afc":2000,"an":"0"}'>Undersampled wave</button>
+    </div>
+    <div id="ro1" class="readout"></div>
+  </div>
+  <div class="views">
+    <figure><div id="plot1a"></div><figcaption>The true signal (thin), the samples (dots) and the slowest sinusoid through the samples (thick), which is what the digitized record contains.</figcaption></figure>
+    <figure><div id="plot1b"></div><figcaption>Anti-alias filter gain (dB). The dot is the signal; the shaded band is above Nyquist, where anything that gets through folds back.</figcaption></figure>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="adc"><span class="sec">Section 16.3</span>Resolution and dynamic range</h2>
+  <p>An N-bit digitizer with input range ±V<sub>r</sub> divides 2V<sub>r</sub> into \(2^N\) levels. One level, the <b class="term">LSB</b>, is \(2V_r/2^N\). Rounding to the nearest level adds noise with rms \(\text{LSB}/\sqrt{12}\), so an ideal ADC has a signal-to-noise ratio of \(6.02N + 1.76\) dB for a full-scale sine. Real cards lose 1–3 bits to their own noise (their "effective number of bits").</p>
+  <p>The practical question is how many LSBs your <em>smallest</em> signal spans. A PCB 132 sensor gives about 20 mV/kPa. A 30 Pa second-mode wave is then 0.6 mV, which is only 5 LSB on a ±1 V, 14-bit input. With a ×10 conditioner gain it is 6 mV, or 50 LSB, and the sensor's own noise (a few Pa) is above the quantization noise, which is what you want. Too much gain and the burst at tunnel start, or turbulent spots, clip. Pick the range for the largest signal you must keep, then check that the smallest is well above one LSB.</p>
+</div>
+
+<section class="lab" id="lab2">
+  <div class="lab-head"><span class="num">Interactive 2</span><span class="title">How many bits does your wave get?</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="bs">Sensor sensitivity (mV/kPa) <output for="bs"></output></label>
+      <input type="range" id="bs" min="1" max="50" step="0.5" value="20" data-dec="1"></div>
+    <div class="ctl inline"><span>Conditioner gain</span><div class="seg" id="bg" data-value="10"><button data-value="1">×1</button><button data-value="10">×10</button><button data-value="100">×100</button></div></div>
+    <div class="ctl inline"><span>Input range ±</span><div class="seg" id="br" data-value="1"><button data-value="0.2">0.2 V</button><button data-value="1">1 V</button><button data-value="5">5 V</button><button data-value="10">10 V</button></div></div>
+    <div class="ctl inline"><span>Bits</span><div class="seg" id="bb" data-value="14"><button data-value="8">8</button><button data-value="12">12</button><button data-value="14">14</button><button data-value="16">16</button></div></div>
+    <div class="ctl"><label for="ba">Wave amplitude (Pa) <output for="ba"></output></label>
+      <input type="range" id="ba" min="1" max="2000" step="1" value="30" data-dec="0"></div>
+    <div class="ctl"><label for="bn">Sensor + amplifier noise (Pa rms) <output for="bn"></output></label>
+      <input type="range" id="bn" min="0.5" max="20" step="0.5" value="4" data-dec="1"></div>
+    <div id="status2" class="status"></div>
+    <div id="ro2" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot2"></div><figcaption>One period of the wave as the digitizer stores it (steps) against the true input (smooth), in pascals. Horizontal dashed lines: the clipping limits.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="sensors"><span class="sec">Section 16.4</span>Pressure sensors: PCB and Kulite</h2>
+  <p><b>PCB 132-series (piezoelectric).</b> A quartz or ceramic element produces charge when strained; built-in electronics (ICP/IEPE) convert it to a voltage, powered by a constant-current supply in the signal conditioner (for example a PCB 482C). Their resonance is above 1 MHz, they resolve about 7 Pa (0.001 psi), and a built-in high-pass near 11 kHz means they measure <em>fluctuations only</em>. Below roughly 11 kHz their output is not a valid pressure, so do not report it. The sensitivity on the calibration sheet comes from a shock-tube calibration by the manufacturer at much larger amplitudes than second-mode waves. The 3.18 mm (1/8 inch) housing is mounted flush, and any step or recess at the sensor face can trip the boundary layer or create its own tones. Their response is also not perfectly flat, and some groups recalibrate them in a shock tube themselves.</p>
+  <p><b>Kulite (piezoresistive).</b> A silicon diaphragm with a Wheatstone bridge, excited by a steady voltage (often 10 V), gives a DC-coupled output proportional to pressure: the mean pressure as well as fluctuations. The output is small (around 100 mV full scale), so it needs an amplifier, and the zero and sensitivity drift with temperature. Calibrate them <b>in situ</b>: as the tunnel is pumped down or filled in steps, record the Kulite output against a calibrated reference gauge, and fit a line (<code>kulite_calibration.m</code>). The protective screen over the diaphragm and the cavity behind it limit the useful bandwidth to tens of kHz even though the diaphragm itself resonates higher.</p>
+  <p><b>Spatial averaging.</b> A sensor averages pressure over its face. When the wavelength of the disturbance approaches the sensing diameter, the measured amplitude falls. Second-mode waves on a cone in a Mach-6 tunnel have wavelengths of a few millimeters, comparable to the 3.18 mm housing, so this is a real effect. Report amplitudes as measured and say which sensor was used.</p>
+  <p><b>Normalizing.</b> Fluctuations are usually reported as \(p'/\bar p\), using the mean surface pressure from a Kulite at the same station or from a computation (Taylor–Maccoll for a sharp cone). This removes most of the dependence on the reservoir pressure, which changes during the run.</p>
+
+  <h2 id="conditions"><span class="sec">Section 16.5</span>Run conditions from the reservoir pressure</h2>
+  <p>In a Ludwieg tube the reservoir state is set by the expansion wave in the driver tube (Lesson 15). The gas behind the wave has expanded isentropically from the initial state \((p_i, T_i)\), so a single measured quantity, the reservoir pressure \(p_0(t)\), gives everything else:</p>
+  $$T_0 = T_i\left(\frac{p_0}{p_i}\right)^{(\gamma-1)/\gamma},\quad T = \frac{T_0}{1 + \frac{\gamma-1}{2}M^2},\quad p = \frac{p_0}{\left(1 + \frac{\gamma-1}{2}M^2\right)^{\gamma/(\gamma-1)}},\quad \frac{Re}{\ell} = \frac{\rho U}{\mu(T)}.$$
+  <p>Here M is the calibrated test-section Mach number (in the BAM6QT about 6.0 with quiet flow and slightly lower with noisy flow), and μ comes from Sutherland's law. With \(p_i\) = 1 MPa and \(T_i\) = 433 K, the first cycle gives T ≈ 53 K, U ≈ 870 m/s and Re ≈ 10.6 × 10⁶/m. The reservoir pressure drops a few percent each cycle, and with it Re. Because the boundary layer thins as Re rises (δ ∝ Re<sup>−1/2</sup>), the second-mode frequency, roughly \(U_e/(2\delta)\), rises with p₀. So a spectrum is only meaningful over a window short enough that p₀ barely changes: within one cycle, after the start-up transient.</p>
+</div>
+
+<section class="lab" id="lab3">
+  <div class="lab-head"><span class="num">Interactive 3</span><span class="title">Run conditions through a Ludwieg-tube run</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="cp">Initial driver pressure p<sub>i</sub> (MPa) <output for="cp"></output></label>
+      <input type="range" id="cp" min="0.1" max="2" step="0.01" value="1" data-dec="2"></div>
+    <div class="ctl"><label for="cT">Initial driver temperature T<sub>i</sub> (K) <output for="cT"></output></label>
+      <input type="range" id="cT" min="380" max="480" step="1" value="433" data-dec="0"></div>
+    <div class="ctl"><label for="cd">p₀ drop per cycle (%) <output for="cd"></output></label>
+      <input type="range" id="cd" min="1" max="10" step="0.5" value="4" data-dec="1"></div>
+    <div class="ctl"><label for="cc">Cycle time (s) <output for="cc"></output></label>
+      <input type="range" id="cc" min="0.05" max="0.4" step="0.01" value="0.2" data-dec="2"></div>
+    <div class="ctl"><label for="cM">Test-section Mach number <output for="cM"></output></label>
+      <input type="range" id="cM" min="5.6" max="6.2" step="0.01" value="6" data-dec="2"></div>
+    <div id="ro3" class="readout"></div>
+  </div>
+  <div class="views">
+    <figure><div id="plot3a"></div><figcaption>Reservoir pressure (left scale, MPa) through ten cycles. Each step is one round trip of the expansion wave in the tube.</figcaption></figure>
+    <figure><div id="plot3b"></div><figcaption>Unit Reynolds number and the relative second-mode frequency, f/f(first cycle) ≈ √(Re/Re₁), which falls as the run goes on.</figcaption></figure>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="psd"><span class="sec">Section 16.6</span>Power spectral density</h2>
+  <p>The power spectral density (PSD) tells you how the variance of a signal is spread over frequency. It is defined so that integrating it gives the mean square (Parseval):</p>
+  $$\overline{x'^2} = \int_0^{f_s/2} P_{xx}(f)\,df,\qquad x'_\text{rms,band} = \sqrt{\int_{f_1}^{f_2} P_{xx}\,df}.$$
+  <p>A single FFT of a long record gives a spectrum with fine resolution but huge scatter: each bin has a standard deviation equal to its mean, whatever the record length. <b class="term">Welch's method</b> trades resolution for confidence. Split the record into K segments of N samples (usually overlapping by 50%), multiply each by a window (Hann is the default choice), FFT, square, and average. The bin width is \(\Delta f = f_s/N\), and the scatter falls roughly as \(1/\sqrt K\). For a 0.1 s window at 2 MS/s, N = 4096 gives Δf ≈ 490 Hz and about 100 averages, which is a common choice for second-mode spectra.</p>
+  <p>Units matter. MATLAB's <code>pwelch(x, hann(N), N/2, N, fs)</code> returns a <b>one-sided</b> PSD in (units of x)²/Hz, already scaled so that <code>trapz(f, P)</code> is the variance. If x is \(p'/\bar p\), the PSD is in 1/Hz. Plots are usually log–log, or PSD against frequency in kHz on a log scale. Because the window changes the bin shapes, never compare peak heights between spectra with different N or windows; compare band-integrated amplitudes instead.</p>
+</div>
+
+<section class="lab" id="lab4">
+  <div class="lab-head"><span class="num">Interactive 4</span><span class="title">Welch's method: resolution against scatter</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl inline"><span>Record length</span><div class="seg" id="wT" data-value="10"><button data-value="2">2 ms</button><button data-value="10">10 ms</button><button data-value="40">40 ms</button></div></div>
+    <div class="ctl inline"><span>Segment N</span><div class="seg" id="wN" data-value="1024"><button data-value="256">256</button><button data-value="1024">1024</button><button data-value="4096">4096</button><button data-value="16384">16384</button></div></div>
+    <div class="ctl inline"><span>Overlap</span><div class="seg" id="wO" data-value="0.5"><button data-value="0">0%</button><button data-value="0.5">50%</button><button data-value="0.75">75%</button></div></div>
+    <div class="ctl inline"><span>Window</span><div class="seg" id="wW" data-value="hann"><button data-value="hann">Hann</button><button data-value="rect">rectangular</button></div></div>
+    <div class="ctl"><label for="wA">Wave amplitude, p'/p̄ (%) <output for="wA"></output></label>
+      <input type="range" id="wA" min="0.1" max="10" step="0.1" value="2" data-dec="1"></div>
+    <div class="ctl"><label for="wS">Background noise, rms p'/p̄ (%) <output for="wS"></output></label>
+      <input type="range" id="wS" min="0.1" max="10" step="0.1" value="1" data-dec="1"></div>
+    <div id="ro4" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot4"></div><figcaption>Welch PSD of a synthetic signal sampled at 2 MS/s: a 250 kHz wave with a slow frequency wobble plus broadband noise. The shaded band (150–350 kHz) is integrated for the band amplitude.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="two"><span class="sec">Section 16.7</span>Two sensors: phase speed and coherence</h2>
+  <p>Two sensors a distance Δx apart along the flow tell you how fast the waves travel. For a wave convecting at phase speed c, the downstream signal is the upstream one delayed by \(\tau = \Delta x / c\), so the phase of the cross-spectrum \(P_{xy}\) is \(\phi(f) = -2\pi f\tau\) and</p>
+  $$c(f) = -\frac{2\pi f\,\Delta x}{\phi(f) + 2\pi m},\qquad \gamma^2_{xy}(f) = \frac{|P_{xy}|^2}{P_{xx}P_{yy}}.$$
+  <p>The integer m is the catch. <code>angle</code> returns the phase wrapped into (−π, π], and once \(f\,\Delta x/c > 1/2\) you cannot tell how many whole cycles fit between the sensors. Either space the sensors closer than half a wavelength, or find the delay first from the peak of the cross-correlation of band-passed signals (<code>xcorr</code>) and use it to choose m, as <code>pressure_spectra.m</code> does. Only trust the phase where the <b class="term">coherence</b> γ² is high (say above 0.5); where it is low, the two sensors are not seeing the same wave. Second-mode waves travel at roughly 0.9 of the boundary-layer edge velocity, and finding that value is a standard check that a spectral peak really is the second mode.</p>
+</div>
+
+<section class="lab" id="lab5">
+  <div class="lab-head"><span class="num">Interactive 5</span><span class="title">Cross-spectrum phase and the 2π ambiguity</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="pdx">Sensor spacing Δx (mm) <output for="pdx"></output></label>
+      <input type="range" id="pdx" min="1" max="60" step="0.5" value="25" data-dec="1"></div>
+    <div class="ctl"><label for="pc">Phase speed c / U<sub>e</sub> <output for="pc"></output></label>
+      <input type="range" id="pc" min="0.5" max="1.1" step="0.01" value="0.9" data-dec="2"></div>
+    <div class="ctl"><label for="pf">Frequency of interest (kHz) <output for="pf"></output></label>
+      <input type="range" id="pf" min="20" max="500" step="5" value="250" data-dec="0"></div>
+    <p class="small">U<sub>e</sub> = 870 m/s.</p>
+    <div id="ro5" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot5"></div><figcaption>The true phase −2πfτ (dashed) and what <code>angle(Pxy)</code> returns (solid, wrapped). Beyond the first wrap the phase alone cannot give c.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="matlab"><span class="sec">Section 16.8</span>The workflow in MATLAB</h2>
+  <p>The scripts below run as they are. <code>make_synthetic_run.m</code> writes a synthetic Mach-6 run with a reservoir transducer, two PCB sensors and a Kulite, so you can run everything before you have tunnel data and then point the scripts at your own files. They need the Signal Processing Toolbox. Download: <a href="../assets/matlab/make_synthetic_run.m" download>make_synthetic_run.m</a> · <a href="../assets/matlab/reduce_run_conditions.m" download>reduce_run_conditions.m</a> · <a href="../assets/matlab/kulite_calibration.m" download>kulite_calibration.m</a> · <a href="../assets/matlab/pressure_spectra.m" download>pressure_spectra.m</a> (<a href="../assets/matlab/README.md">all scripts</a>).</p>
+  <p><b>Step 1 · volts to pascals.</b> Divide by the sensitivity and the gain, and remove what the sensor cannot measure:</p>
+<pre class="code">pcb = S.V_pcb ./ (info.pcb_sens * info.pcb_gain);   % V -> Pa, one column per sensor
+[b, a] = butter(4, 10e3/(fs/2), 'high');            % PCBs are not valid below ~11 kHz
+pcb = filtfilt(b, a, pcb);                          % zero-phase filtering
+kul = (S.V_kul - info.kul_zero) / info.kul_sens;    % Kulite: subtract the zero, then scale</pre>
+  <p><b>Step 2 · conditions and window.</b> Low-pass the reservoir pressure (it changes slowly), compute the conditions, and choose the analysis window by looking at the traces:</p>
+<pre class="code">p0 = filtfilt(bl, al, S.V_p0 / info.p0_sens);       % Pa, 1 kHz low-pass
+c  = reduce_run_conditions(p0, info.p_i, info.T_i, 6.0);
+win = t &gt; 0.10 &amp; t &lt; 0.20;                          % inside one cycle, after start-up
+x1  = pcb(win,1) / mean(kul(win));                  % p'/p_mean</pre>
+  <p><b>Step 3 · spectrum and band amplitude.</b></p>
+<pre class="code">Nseg = 4096;
+[P1, f] = pwelch(x1, hann(Nseg), Nseg/2, Nseg, fs);  % one-sided PSD, 1/Hz
+in = f &gt;= 150e3 &amp; f &lt;= 350e3;
+A1 = sqrt(trapz(f(in), P1(in)));                     % band rms of p'/p_mean
+loglog(f/1e3, P1); xlabel('f (kHz)'); ylabel('PSD (1/Hz)');</pre>
+  <p><b>Step 4 · phase speed.</b></p>
+<pre class="code">[r, lags] = xcorr(y2, y1, maxlag, 'coeff');          % band-passed signals; peak at the delay
+[~, j] = max(r);  tau = lags(j)/fs;  c_xc = dx/tau;
+[Pxy, f] = cpsd(x1, x2, hann(Nseg), Nseg/2, Nseg, fs);
+m   = round((-2*pi*f*tau - angle(Pxy)) / (2*pi));    % whole turns, from the delay
+cph = -2*pi*f*dx ./ (angle(Pxy) + 2*pi*m);           % c(f)
+C   = mscohere(x1, x2, hann(Nseg), Nseg/2, Nseg, fs); % keep bins with C &gt; 0.5</pre>
+  <div class="note"><b>Checked</b>On the synthetic run the full script recovers what was put in: the 250 kHz peak, band amplitudes of 1.7% and 2.4% of the mean pressure, and a phase speed of 0.90 U<sub>e</sub> from both the cross-correlation and the cross-spectrum. It was run end to end in GNU Octave 8.4 with the signal package, with stand-ins for the MATLAB functions Octave lacks. Octave's own <code>pwelch</code> takes the overlap as a fraction, not a number of samples, so in Octave use <code>pwelch(x, hann(N), 0.5, N, fs)</code>.</div>
+  <details class="listing"><summary>pressure_spectra.m (full listing)</summary><pre class="code" data-src="../assets/matlab/pressure_spectra.m">Loading…</pre></details>
+  <details class="listing"><summary>reduce_run_conditions.m</summary><pre class="code" data-src="../assets/matlab/reduce_run_conditions.m">Loading…</pre></details>
+  <details class="listing"><summary>make_synthetic_run.m</summary><pre class="code" data-src="../assets/matlab/make_synthetic_run.m">Loading…</pre></details>
+  <details class="listing"><summary>kulite_calibration.m</summary><pre class="code" data-src="../assets/matlab/kulite_calibration.m">Loading…</pre></details>
+  <p>A few habits that save time: store raw counts or volts and never overwrite them; keep one script per analysis step and save its outputs with the run number; plot the raw time trace before any spectrum; and compute a no-flow spectrum from the pre-trigger data on every channel, because the electronic noise floor is the first thing a reviewer will ask about.</p>
+</div>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 16.9</span>Worked examples</h2></div>
+<div class="tabs">
+  <div class="tablist"><span class="tab-title">Worked examples</span>
+    <button>Ex 16.1 · Aliasing</button><button>Ex 16.2 · Bits and gain</button><button>Ex 16.3 · Run conditions</button><button>Ex 16.4 · Phase speed</button></div>
+  <div class="panel" id="ex1">
+    <p>A sensor resonance at f is sampled at f<sub>s</sub> without a filter. Where does it appear, and how much attenuation does an n-th order Butterworth at f<sub>c</sub> give?</p>
+    <div class="given"><label>f (kHz)<input type="number" id="e1f" value="1300" step="any"></label><label>f<sub>s</sub> (MS/s)<input type="number" id="e1s" value="2" step="any"></label><label>f<sub>c</sub> (kHz)<input type="number" id="e1c" value="500" step="any"></label><label>n<input type="number" id="e1n" value="8" step="1"></label></div>
+    <div id="e1out"></div>
+  </div>
+  <div class="panel" id="ex2">
+    <p>A PCB sensor of sensitivity S (mV/kPa) with gain G feeds an N-bit digitizer of range ±V<sub>r</sub>. Find the LSB in pascals and how many LSBs a wave of amplitude A spans.</p>
+    <div class="given"><label>S (mV/kPa)<input type="number" id="e2s" value="20" step="any"></label><label>G<input type="number" id="e2g" value="10" step="any"></label><label>V<sub>r</sub> (V)<input type="number" id="e2r" value="1" step="any"></label><label>N<input type="number" id="e2n" value="14" step="1"></label><label>A (Pa)<input type="number" id="e2a" value="30" step="any"></label></div>
+    <div id="e2out"></div>
+  </div>
+  <div class="panel" id="ex3">
+    <p>A Ludwieg tube starts at p<sub>i</sub> and T<sub>i</sub>. During the analysis window the reservoir pressure is p₀. Find T₀, the freestream state and the unit Reynolds number at Mach M.</p>
+    <div class="given"><label>p<sub>i</sub> (MPa)<input type="number" id="e3i" value="1" step="any"></label><label>T<sub>i</sub> (K)<input type="number" id="e3t" value="433" step="any"></label><label>p₀ (MPa)<input type="number" id="e3p" value="0.955" step="any"></label><label>M<input type="number" id="e3m" value="6" step="any"></label></div>
+    <div id="e3out"></div>
+  </div>
+  <div class="panel" id="ex4">
+    <p>Two sensors Δx apart measure a cross-spectrum phase φ (wrapped, degrees) at frequency f, and the cross-correlation peak gives a delay τ. Find the phase speed.</p>
+    <div class="given"><label>Δx (mm)<input type="number" id="e4x" value="25" step="any"></label><label>f (kHz)<input type="number" id="e4f" value="250" step="any"></label><label>φ (deg)<input type="number" id="e4p" value="6.4" step="any"></label><label>τ (μs)<input type="number" id="e4t" value="32" step="any"></label></div>
+    <div id="e4out"></div>
+  </div>
+</div>
+
+<div class="prose"><h2 id="check"><span class="sec">Section 16.10</span>Self-check</h2></div>
+<div id="quiz"></div>
+
+<div class="prose"><h2 id="summary"><span class="sec">Summary</span>Key equations</h2></div>
+<div class="keyeq">
+  <div><h4>Sampling</h4>
+    $$f_\text{Nyq} = \frac{f_s}{2},\quad f_\text{alias} = |f - kf_s|,\quad |H| = \frac{1}{\sqrt{1 + (f/f_c)^{2n}}}$$</div>
+  <div><h4>Quantization</h4>
+    $$\text{LSB} = \frac{2V_r}{2^N},\quad \sigma_q = \frac{\text{LSB}}{\sqrt{12}},\quad \text{SNR} = 6.02N + 1.76\ \text{dB}$$</div>
+  <div><h4>Ludwieg-tube conditions</h4>
+    $$T_0 = T_i\left(\frac{p_0}{p_i}\right)^{\frac{\gamma-1}{\gamma}},\quad \frac{Re}{\ell} = \frac{\rho U}{\mu}$$</div>
+  <div><h4>Spectra</h4>
+    $$\overline{x'^2} = \int P_{xx}\,df,\quad \Delta f = \frac{f_s}{N},\quad c = -\frac{2\pi f\Delta x}{\phi + 2\pi m}$$</div>
+</div>
+</main>
+<script src="../assets/js/gasdyn.js"></script>
+<script src="../assets/js/hyper.js"></script>
+<script src="../assets/js/signal.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script>
+(function () {
+  const g = 1.4, R = 287.05, Ue = 870;
+  const conditions = (p0, pi, Ti, M) => {
+    const T0 = SIG.T0fromP0(p0, pi, Ti, g), T = T0 / (1 + 0.2 * M * M), p = p0 / Math.pow(1 + 0.2 * M * M, 3.5), rho = p / (R * T), U = M * Math.sqrt(g * R * T), mu = GD.sutherland(T);
+    return { T0, T, p, rho, U, mu, Re: rho * U / mu };
+  };
+
+  // ---------- 1: aliasing ----------
+  UI.wire("#lab1", () => {
+    const f = UI.val("af") * 1e3, fs = UI.val("afs") * 1e6, fc = UI.val("afc") * 1e3, n = +UI.seg("an");
+    const fa = SIG.alias(f, fs), Tw = 24 / fs, tt = UI.linspace(0, Tw, 1200), ns = Array.from({ length: 25 }, (_, i) => i / fs);
+    UI.plot("#plot1a", { xlabel: "Time (μs)", ylabel: "Signal", ylim: [-1.25, 1.25], xlim: [0, Tw * 1e6], h: 280,
+      series: [{ x: tt.map(t => t * 1e6), y: tt.map(t => Math.cos(2 * Math.PI * f * t)), c: 6, width: 1 },
+        { x: tt.map(t => t * 1e6), y: tt.map(t => Math.cos(2 * Math.PI * fa * t)), c: 2, width: 2.6 }],
+      points: ns.map(t => ({ x: t * 1e6, y: Math.cos(2 * Math.PI * f * t), c: 1, r: 4 })) });
+    const fmax = Math.max(2 * fs, 1.3 * f), ff = UI.linspace(1e3, fmax, 400), dB = x => 20 * Math.log10(x);
+    const H = x => (n ? SIG.butterMag(x, fc, n) : 1);
+    UI.plot("#plot1b", { xlabel: "Frequency (kHz)", ylabel: "Filter gain (dB)", xlim: [0, fmax / 1e3], ylim: [-100, 5], h: 260,
+      bands: [{ x0: fs / 2e3, x1: fmax / 1e3, label: "above Nyquist" }],
+      series: [{ x: ff.map(x => x / 1e3), y: ff.map(x => dB(H(x))), c: 1 }], points: [{ x: f / 1e3, y: dB(H(f)), c: 3, label: "signal" }],
+      vlines: [{ x: fs / 2e3, label: "f_s/2", c: 6 }] });
+    const ok = f < fs / 2;
+    UI.readout("#ro1", [["Nyquist f_s/2 (kHz)", fs / 2e3], ["Appears at (kHz)", fa / 1e3, ok ? "true frequency" : "aliased"], ["Filter gain at f (dB)", dB(H(f))],
+      ["Gain at f_s − f_c (dB)", dB(H(fs - fc)), "first frequency that folds onto f_c"], ["Samples per period", fs / f]]);
+    UI.live("#lab1", ok ? `f below Nyquist` : `aliased to ${(fa / 1e3).toFixed(0)} kHz`);
+  });
+
+  // ---------- 2: ADC resolution ----------
+  UI.wire("#lab2", () => {
+    const S = UI.val("bs") * 1e-6, G = +UI.seg("bg"), Vr = +UI.seg("br"), N = +UI.seg("bb"), A = UI.val("ba"), sn = UI.val("bn");
+    const k = S * G, ad = SIG.adc(2 * Vr, N), lsbPa = ad.lsb / k, clipPa = Vr / k;
+    const th = UI.linspace(0, 1, 600), q = v => Math.max(-Vr, Math.min(Vr - ad.lsb, Math.round(v / ad.lsb) * ad.lsb));
+    const yl = Math.max(A, 1.3 * Math.min(A, clipPa)) * 1.25;
+    UI.plot("#plot2", { xlabel: "Fraction of one period", ylabel: "Pressure (Pa)", xlim: [0, 1], ylim: [-yl, yl], h: 300,
+      series: [{ x: th, y: th.map(x => A * Math.sin(2 * Math.PI * x)), c: 6, width: 1 }, { x: th, y: th.map(x => q(k * A * Math.sin(2 * Math.PI * x)) / k), c: 1 }],
+      hlines: clipPa < yl ? [{ y: clipPa, label: "clip", c: 3 }, { y: -clipPa, c: 3 }] : [] });
+    const st = document.getElementById("status2");
+    const span = 2 * A / lsbPa;
+    if (A > clipPa) { st.className = "status bad"; st.textContent = "Clipping: lower the gain or raise the range."; }
+    else if (ad.qnoise / k > sn) { st.className = "status warn"; st.textContent = "Quantization noise is larger than the sensor noise: you are wasting the sensor. Raise the gain or lower the range."; }
+    else if (A < 0.05 * clipPa) { st.className = "status warn"; st.textContent = "Resolution is fine, but the wave uses under 5% of the range; there is headroom for more gain."; }
+    else { st.className = "status good"; st.textContent = "Good: the wave fits, and the sensor noise is above the quantization noise."; }
+    UI.readout("#ro2", [["Wave amplitude at ADC (mV)", 1000 * k * A], ["LSB (mV)", 1000 * ad.lsb], ["LSB (Pa)", lsbPa], ["Peak-to-peak span (LSB)", span],
+      ["Quantization noise (Pa rms)", ad.qnoise / k], ["Clips above (Pa)", clipPa], ["Ideal SNR (dB)", ad.snr]]);
+    UI.live("#lab2", `${span.toFixed(0)} LSB peak to peak`);
+  });
+
+  // ---------- 3: run conditions ----------
+  UI.wire("#lab3", () => {
+    const pi = UI.val("cp") * 1e6, Ti = UI.val("cT"), drop = UI.val("cd") / 100, cyc = UI.val("cc"), M = UI.val("cM");
+    const ts = [], ps = [], Res = [], fr = [];
+    let c1 = null;
+    for (let k = 0; k < 10; k++) {
+      const p0 = pi * Math.pow(1 - drop, k + 1), c = conditions(p0, pi, Ti, M);
+      if (!c1) c1 = c;
+      [k * cyc, (k + 1) * cyc].forEach(t => { ts.push(t); ps.push(p0 / 1e6); Res.push(c.Re / 1e6); fr.push(Math.sqrt(c.Re / c1.Re)); });
+    }
+    UI.plot("#plot3a", { xlabel: "Time after flow start (s)", ylabel: "p₀ (MPa)", xlim: [0, 10 * cyc], ylim: [0, pi / 1e6 * 1.05], h: 250, series: [{ x: ts, y: ps, c: 1 }], hlines: [{ y: pi / 1e6, label: "p_i", c: 6 }] });
+    UI.plot("#plot3b", { xlabel: "Time after flow start (s)", ylabel: "Re/m (10⁶) and f/f₁", xlim: [0, 10 * cyc], h: 250, legend: "tr",
+      series: [{ x: ts, y: Res, c: 2, label: "Re (10⁶/m)" }, { x: ts, y: fr.map(v => v * Res[0]), c: 3, dash: true, label: "f/f₁ (× Re₁)" }] });
+    const cl = conditions(pi * Math.pow(1 - drop, 10), pi, Ti, M);
+    UI.readout("#ro3", [["First cycle T₀ (K)", c1.T0], ["T (K)", c1.T], ["p (Pa)", c1.p], ["U (m/s)", c1.U], ["Re/m (10⁶)", c1.Re / 1e6],
+      ["Last cycle Re/m (10⁶)", cl.Re / 1e6], ["Second-mode f, last/first", Math.sqrt(cl.Re / c1.Re)], ["Liquefaction margin T₀ − T₀,min (K)", c1.T0 - HY.minT0Liquefaction(M, pi * (1 - drop)).T0min]]);
+    UI.live("#lab3", `Re falls ${(100 * (1 - cl.Re / c1.Re)).toFixed(0)}% over ten cycles`);
+  });
+
+  // ---------- 4: Welch ----------
+  const fsW = 2e6;
+  let cache = { key: "" };
+  UI.wire("#lab4", () => {
+    const T = +UI.seg("wT") / 1000, N = +UI.seg("wN"), ov = +UI.seg("wO"), win = UI.seg("wW"), A = UI.val("wA") / 100, s = UI.val("wS") / 100;
+    const n = Math.round(T * fsW), key = [n, A, s].join();
+    if (cache.key !== key) {
+      const r = SIG.rng(11), x = new Array(n);
+      for (let i = 0; i < n; i++) { const t = i / fsW; x[i] = A * Math.SQRT2 * Math.sin(2 * Math.PI * 250e3 * t + 0.3 * Math.sin(2 * Math.PI * 9e3 * t)) + s * r.n(); }
+      cache = { key, x };
+    }
+    const Nn = Math.min(N, 1 << Math.floor(Math.log2(n)));
+    const w = SIG.welch(cache.x, fsW, Nn, ov, win), band = SIG.bandpower(w.f, w.P, 150e3, 350e3);
+    const exp = Math.sqrt(A * A + s * s * 200e3 / (fsW / 2));
+    const fk = w.f.slice(1).map(x => x / 1e3), Pk = w.P.slice(1);
+    UI.plot("#plot4", { xlabel: "Frequency (kHz)", ylabel: "PSD of p'/p̄ (1/Hz)", logx: true, logy: true, xlim: [5, 1000], ylim: [1e-13, 1e-4], h: 330,
+      bands: [{ x0: 150, x1: 350 }], series: [{ x: fk, y: Pk, c: 1 }], hlines: [{ y: 2 * s * s / fsW, label: "true noise level", c: 6 }] });
+    let kmax = 1; w.P.forEach((v, k) => { if (w.f[k] > 20e3 && v > w.P[kmax]) kmax = k; });
+    UI.readout("#ro4", [["Segment used N", Nn, Nn < N ? "record too short for the chosen N" : ""], ["Bin width Δf (Hz)", w.df], ["Averages K", w.K], ["ENBW (bins)", SIG.enbw(win === "rect" ? SIG.rect(8) : SIG.hann(Nn))],
+      ["Peak (kHz)", w.f[kmax] / 1e3], ["Band rms, 150–350 kHz (%)", 100 * Math.sqrt(band)], ["Expected band rms (%)", 100 * exp]]);
+    UI.live("#lab4", `K = ${w.K} averages, Δf = ${(w.df / 1e3).toFixed(2)} kHz`);
+  });
+
+  // ---------- 5: phase ----------
+  UI.wire("#lab5", () => {
+    const dx = UI.val("pdx") / 1000, c = UI.val("pc") * Ue, f0 = UI.val("pf") * 1e3, tau = dx / c;
+    const ff = UI.linspace(0, 500e3, 1000), trueP = ff.map(f => -360 * f * tau), wrap = trueP.map(p => ((p + 180) % 360 + 360) % 360 - 180);
+    const wrapY = wrap.map((v, i) => (i && Math.abs(v - wrap[i - 1]) > 180 ? NaN : v));
+    const ph0 = -360 * f0 * tau, w0 = ((ph0 + 180) % 360 + 360) % 360 - 180;
+    UI.plot("#plot5", { xlabel: "Frequency (kHz)", ylabel: "Phase of sensor 2 relative to 1 (deg)", xlim: [0, 500], ylim: [Math.min(-200, -360 * 500e3 * tau * 1.02), 200], h: 320,
+      series: [{ x: ff.map(f => f / 1e3), y: trueP, c: 6, dash: true, label: "true −2πfτ" }, { x: ff.map(f => f / 1e3), y: wrapY, c: 1, label: "angle(Pxy)" }], legend: "bl", legendWidth: 150,
+      vlines: [{ x: c / (2 * dx) / 1e3, label: "f = c/(2Δx)", c: 3 }], points: [{ x: f0 / 1e3, y: w0, c: 2 }] });
+    UI.readout("#ro5", [["Phase speed c (m/s)", c], ["Delay τ (μs)", tau * 1e6], ["True phase at f (deg)", ph0], ["Wrapped phase (deg)", w0], ["Whole turns m", Math.round((ph0 - w0) / -360)],
+      ["c from wrapped phase only (m/s)", w0 < 0 ? -360 * f0 * dx / w0 : "—"], ["Unambiguous up to (kHz)", c / (2 * dx) / 1e3]]);
+    UI.live("#lab5", f0 * tau > 0.5 ? "phase alone is ambiguous here" : "phase gives c directly");
+  });
+
+  // ---------- examples ----------
+  UI.wire("#ex1", () => {
+    const f = UI.val("e1f") * 1e3, fs = UI.val("e1s") * 1e6, fc = UI.val("e1c") * 1e3, n = UI.val("e1n"), k = Math.round(f / fs), H = SIG.butterMag(f, fc, n);
+    UI.table("#e1out", ["Quantity", "Relation used", "Result"], [["f_s/2 (kHz)", "", fs / 2e3], ["k", "nearest integer to f/f_s", k], ["f_alias (kHz)", "|f − k f_s|", SIG.alias(f, fs) / 1e3],
+      ["|H(f)|", "1/√(1 + (f/f_c)^(2n))", H], ["Attenuation (dB)", "20 log₁₀|H|", 20 * Math.log10(H)]], "ex");
+  });
+  UI.wire("#ex2", () => {
+    const S = UI.val("e2s") * 1e-6, G = UI.val("e2g"), Vr = UI.val("e2r"), N = UI.val("e2n"), A = UI.val("e2a"), ad = SIG.adc(2 * Vr, N);
+    UI.table("#e2out", ["Quantity", "Relation used", "Result"], [["Volts per Pa at the ADC", "S·G", S * G], ["LSB (mV)", "2V_r/2^N", ad.lsb * 1000], ["LSB (Pa)", "LSB/(S·G)", ad.lsb / (S * G)],
+      ["Wave peak-to-peak (LSB)", "2A·S·G/LSB", 2 * A * S * G / ad.lsb], ["Quantization noise (Pa rms)", "LSB/(√12·S·G)", ad.qnoise / (S * G)], ["Largest pressure before clipping (Pa)", "V_r/(S·G)", Vr / (S * G)]], "ex");
+  });
+  UI.wire("#ex3", () => {
+    const pi = UI.val("e3i") * 1e6, Ti = UI.val("e3t"), p0 = UI.val("e3p") * 1e6, M = UI.val("e3m"), c = conditions(p0, pi, Ti, M);
+    UI.table("#e3out", ["Quantity", "Relation used", "Result"], [["T₀ (K)", "T_i (p₀/p_i)^((γ−1)/γ)", c.T0], ["T (K)", "T₀/(1 + 0.2M²)", c.T], ["p (Pa)", "p₀/(1 + 0.2M²)^3.5", c.p], ["ρ (kg/m³)", "p/(RT)", c.rho],
+      ["U (m/s)", "M√(γRT)", c.U], ["μ (Pa s)", "Sutherland", c.mu], ["Re/m (10⁶/m)", "ρU/μ", c.Re / 1e6]], "ex");
+  });
+  UI.wire("#ex4", () => {
+    const dx = UI.val("e4x") / 1000, f = UI.val("e4f") * 1e3, ph = UI.val("e4p") * Math.PI / 180, tau = UI.val("e4t") * 1e-6, m = Math.round((-2 * Math.PI * f * tau - ph) / (2 * Math.PI));
+    UI.table("#e4out", ["Quantity", "Relation used", "Result"], [["c from delay (m/s)", "Δx/τ", dx / tau], ["Phase implied by τ (deg)", "−360 f τ", -360 * f * tau], ["m", "round((−2πfτ − φ)/2π)", m],
+      ["c from phase (m/s)", "−2πfΔx/(φ + 2πm)", -2 * Math.PI * f * dx / (ph + 2 * Math.PI * m)], ["c / U_e (U_e = 870 m/s)", "", -2 * Math.PI * f * dx / (ph + 2 * Math.PI * m) / Ue]], "ex");
+  });
+
+  UI.quiz("#quiz", [
+    { q: "A digitizer samples at 2 MS/s with no anti-alias filter. A sensor resonance at 1.3 MHz will appear at…", opts: ["1.3 MHz", "700 kHz", "300 kHz", "it will not appear"], a: 1, why: "f_alias = |1.3 − 1×2| MHz = 0.7 MHz, which is below the 1 MHz Nyquist frequency, so it shows up as a false 700 kHz peak." },
+    { q: "Why can't aliasing be removed after the data are recorded?", opts: ["Digital filters are too slow", "An aliased component is indistinguishable from a real one at the alias frequency", "MATLAB does not support it", "It can, with filtfilt"], a: 1, why: "After sampling, a 700 kHz alias and a real 700 kHz signal produce identical samples. Only an analog filter before the digitizer helps." },
+    { q: "A PCB 132-series sensor reports nothing useful about…", opts: ["second-mode waves at 250 kHz", "the mean surface pressure", "turbulent spots", "wave packets"], a: 1, why: "Its built-in high-pass (near 11 kHz) removes the mean and low frequencies. Use a Kulite or a computed value for the mean." },
+    { q: "Why calibrate Kulites in situ in the tunnel?", opts: ["Kulites have no calibration sheet", "Their zero and sensitivity drift with temperature, cabling and excitation, so the day's calibration is the one that applies", "To measure the Mach number", "Because they are piezoelectric"], a: 1, why: "A pump-down or fill against a reference gauge, with the same amplifier and cable, gives the calibration that holds for that run." },
+    { q: "In a Ludwieg tube, T₀ during the run is found from…", opts: ["a thermocouple in the test section", "the measured p₀ and the isentropic expansion from the initial tube state", "the vacuum-tank pressure", "the model temperature"], a: 1, why: "The expansion wave is isentropic, so T₀ = T_i (p₀/p_i)^((γ−1)/γ)." },
+    { q: "Doubling the Welch segment length N (same record) does what?", opts: ["Halves Δf and roughly halves the number of averages, so the spectrum gets noisier", "Doubles Δf", "Reduces scatter", "Changes the total power"], a: 0, why: "Δf = f_s/N. Fewer, longer segments mean finer resolution but fewer averages, so the scatter grows (∝ 1/√K)." },
+    { q: "How do you turn a PSD into a band amplitude?", opts: ["Take the peak value", "Integrate the PSD over the band and take the square root", "Multiply the peak by Δf", "Take the mean of the PSD"], a: 1, why: "By Parseval the integral of the PSD is the variance; its square root over the band is the band rms. It does not depend on N or the window, unlike the peak height." },
+    { q: "Two sensors 25 mm apart see a 250 kHz wave moving at 783 m/s. Why can't the cross-spectrum phase alone give the phase speed?", opts: ["The coherence is too low", "The delay (32 μs) is eight periods, so the phase has wrapped many times and the number of turns is unknown", "The phase is always zero", "Phase speed needs three sensors"], a: 1, why: "fτ = 250e3 × 32e-6 = 8. angle() returns only the fractional part. Find the delay from the cross-correlation, or use closer sensors." },
+    { q: "Why use filtfilt rather than filter for the high-pass?", opts: ["It is faster", "It runs the filter forward and backward, so there is no phase shift, which matters for comparing timing between sensors", "It has a higher order", "It removes aliasing"], a: 1, why: "A causal filter delays each frequency differently. filtfilt cancels the phase, keeping waveforms and inter-sensor delays intact." },
+    { q: "The second-mode peak moves to a lower frequency late in a Ludwieg-tube run because…", opts: ["the Mach number rises", "p₀ and Re fall, the boundary layer thickens, and f ≈ U_e/(2δ) drops", "the sensor heats up", "of aliasing"], a: 1, why: "δ ∝ Re^(−1/2), so f falls roughly as √Re. Keep analysis windows within one cycle." },
+  ]);
+})();
+</script>
+</body>
+</html>
