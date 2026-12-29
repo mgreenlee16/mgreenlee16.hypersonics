@@ -407,3 +407,11 @@ ul.checklist li { margin: .25rem 0; }
 details.listing { margin: 1rem 0; border: 1px solid var(--border); border-radius: 10px; padding: .4rem .8rem; background: var(--surface); }
 details.listing summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
 details.listing[open] summary { margin-bottom: .5rem; }
+
+/* generated tables inside interactives scroll sideways on narrow screens instead of widening the page */
+.lab > div[id], .lab .views > div[id] { min-width: 0; overflow-x: auto; }
+/* narrow screens: let option groups and lab headers wrap instead of widening the page */
+.ctl.inline { flex-wrap: wrap; }
+.seg { flex-wrap: wrap; max-width: 100%; }
+.lab-head { flex-wrap: wrap; }
+.lab-head .live { white-space: normal; overflow-wrap: anywhere; }
