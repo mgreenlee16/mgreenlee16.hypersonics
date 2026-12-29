@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IR Thermography &amp; Heat-Flux Reduction · Learn Hypersonics</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-root="../" data-section="lessons" data-lesson="ir-thermography" data-gamma="off">
+<main>
+<div class="prose">
+  <div class="eyebrow">Lesson 18 · Part VII</div>
+  <h1>IR Thermography &amp; Heat-Flux Reduction</h1>
+  <p class="lead">Transition shows up most clearly as heating: the heat flux to the wall jumps by a factor of three to five when the boundary layer becomes turbulent. An infrared camera watching a low-conductivity model maps that heating over the whole surface in a single run. This lesson covers the radiation physics an IR camera relies on, the corrections for emissivity, windows and reflections, the conduction model that turns a temperature history into heat flux, the Stanton number, temperature-sensitive paint, and a complete reduction in MATLAB.</p>
+  <nav class="toc"><b>Contents</b><ol>
+    <li><a href="#why">Why surface heat flux</a></li>
+    <li><a href="#planck">Thermal radiation and camera bands</a></li>
+    <li><a href="#calib">From counts to temperature</a></li>
+    <li><a href="#conduction">The conduction model</a></li>
+    <li><a href="#cf">Heat flux from temperature: Cook–Felderman</a></li>
+    <li><a href="#stanton">Stanton number</a></li>
+    <li><a href="#tsp">Temperature-sensitive paint</a></li>
+    <li><a href="#matlab">The reduction in MATLAB</a></li>
+    <li><a href="#examples">Worked examples</a></li>
+    <li><a href="#check">Self-check</a></li>
+    <li><a href="#summary">Key equations</a></li>
+  </ol></nav>
+
+  <h2 id="why"><span class="sec">Section 18.1</span>Why surface heat flux</h2>
+  <p>Point gauges (thin films, coaxial thermocouples, Lesson 15) give fast heat-flux histories at a few locations. A heat-flux <em>map</em> shows where transition starts, how it varies around the model, streaks from crossflow or roughness, and heating peaks at reattachment. In a Ludwieg tube with run times of seconds, the standard approach is a model, or an insert, made of a low-conductivity plastic such as PEEK. Its surface temperature rises by a few kelvin in a second, which an IR camera resolves easily, and its low conductivity keeps the heat near the surface so that a one-dimensional conduction model applies.</p>
+
+  <h2 id="planck"><span class="sec">Section 18.2</span>Thermal radiation and camera bands</h2>
+  <p>A surface at temperature T emits a spectral radiance given by Planck's law times its emissivity ε (0 to 1):</p>
+  $$L_\lambda(T) = \varepsilon\,\frac{2hc^2}{\lambda^5}\,\frac{1}{e^{hc/(\lambda k T)} - 1},\qquad \lambda_\text{peak}T = 2898\ \mu\text{m K}.$$
+  <p>Near room temperature the peak is near 10 μm. IR cameras work in two atmospheric windows: <b>mid-wave (MWIR, 3–5 μm)</b> with cooled InSb or MCT detectors, and <b>long-wave (LWIR, about 8–12 μm)</b> with cooled MCT or uncooled microbolometers. At these temperatures MWIR collects less radiation, but its signal changes faster with temperature (the relative sensitivity is roughly \(hc/(\lambda k T^2)\)), and cooled MWIR cameras reach frame rates of hundreds of hertz with noise around 20 mK. Uncooled microbolometers are cheaper but slower and noisier.</p>
+  <p><b>Windows.</b> Ordinary glass and fused silica are opaque beyond about 3–4 μm. IR access needs special materials: germanium (good in LWIR), zinc selenide (visible to LWIR), sapphire and calcium fluoride (MWIR). Every window transmits only part of the radiation, reflects some and emits some, so its transmittance in the camera's band must be measured or calibrated in place.</p>
+</div>
+
+<section class="lab" id="lab1">
+  <div class="lab-head"><span class="num">Interactive 1</span><span class="title">Planck curves, camera bands and emissivity errors</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="pT">Surface temperature (K) <output for="pT"></output></label>
+      <input type="range" id="pT" min="250" max="700" step="1" value="310" data-dec="0"></div>
+    <div class="ctl"><label for="pe">True emissivity ε <output for="pe"></output></label>
+      <input type="range" id="pe" min="0.3" max="1" step="0.01" value="0.92" data-dec="2"></div>
+    <div class="ctl"><label for="pd">Error in assumed ε <output for="pd"></output></label>
+      <input type="range" id="pd" min="-0.1" max="0.1" step="0.01" value="0.03" data-dec="2"></div>
+    <div class="ctl"><label for="pa">Surroundings temperature (K) <output for="pa"></output></label>
+      <input type="range" id="pa" min="250" max="350" step="1" value="295" data-dec="0"></div>
+    <div id="ro1" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot1"></div><figcaption>Blackbody spectral radiance at the surface temperature and at the surroundings temperature. Shaded: the MWIR (3–5 μm) and LWIR (8–12 μm) bands.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="calib"><span class="sec">Section 18.3</span>From counts to temperature</h2>
+  <p>The camera reports digital counts S. A blackbody calibration (a reference source at known temperatures, through the same window if possible) gives a relation between counts and the radiance of a blackbody. FLIR's form is common:</p>
+  $$S_\text{bb}(T) = \frac{R}{e^{B/T} - F} + O \quad\Longleftrightarrow\quad T = \frac{B}{\ln\left[R/(S_\text{bb} - O) + F\right]}.$$
+  <p>The camera does not see a blackbody. It sees the model's emission, the surroundings reflected by the model, and the window's own emission, all attenuated by the window. With emissivity ε, window transmittance τ and surroundings at \(T_a\):</p>
+  $$S = \tau\left[\varepsilon S_\text{bb}(T) + (1-\varepsilon)S_\text{bb}(T_a)\right] + (1-\tau)S_\text{bb}(T_a),$$
+  <p>which is solved for \(S_\text{bb}(T)\) and then for T. In practice many groups skip the separate terms and calibrate in situ: thermocouples or a reference surface on the model, read before the run (the model is at a uniform, known temperature) or over a range of heated states, give a direct fit of counts to temperature through the real optical path.</p>
+  <p>Other corrections. Emissivity of a dielectric such as PEEK is nearly constant out to viewing angles of about 60° from the surface normal and falls beyond, so surfaces seen at grazing angles read cold. Each pixel must be mapped onto the model surface: put fiducial marks (small dots of high- or low-emissivity paint, or heated or cooled markers) at known positions, find them in the image, and fit a projective transformation (<code>fitgeotform2d</code>, or <code>fitgeotrans</code> in older MATLAB). Finally, the model may move or vibrate during the run, so check the marks in every frame, and register the frames before differencing.</p>
+
+  <h2 id="conduction"><span class="sec">Section 18.4</span>The conduction model</h2>
+  <p>During a short run, heat soaks only a thin layer below the surface. If the wall is thick compared with that layer, the material behaves as a <b class="term">semi-infinite solid</b> and the one-dimensional heat equation gives the response to a heat flux q(t) applied at the surface. For a constant q from t = 0,</p>
+  $$\Delta T_s(t) = \frac{2q\sqrt t}{\sqrt\pi\,e},\qquad e = \sqrt{\rho c k},\qquad \delta_\text{th} \approx 4\sqrt{\alpha t},\quad \alpha = \frac{k}{\rho c}.$$
+  <p>The thermal effusivity e sets how much the surface warms; the diffusivity α sets how deep the heat goes. For PEEK (e ≈ 660 J m⁻² K⁻¹ s⁻½, α ≈ 1.4 × 10⁻⁷ m²/s), a 1 kW/m² heat flux warms the surface by about 1.7 K in one second, and the heat penetrates only about 1.5 mm. A wall several millimeters thick therefore stays semi-infinite for several seconds. Check the assumption for your run time; when it fails, solve the finite-slab problem (or a full 2-D/3-D conduction model, which also handles lateral conduction near sharp gradients and on thin, curved parts such as nosetips).</p>
+</div>
+
+<section class="lab" id="lab2">
+  <div class="lab-head"><span class="num">Interactive 2</span><span class="title">Is the wall thick enough?</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl inline"><span>Material</span><div class="seg" id="mm" data-value="peek"><button data-value="peek">PEEK</button><button data-value="macor">Macor</button><button data-value="quartz">Quartz</button><button data-value="steel">Steel</button></div></div>
+    <div class="ctl"><label for="md">Wall thickness (mm) <output for="md"></output></label>
+      <input type="range" id="md" min="0.5" max="20" step="0.5" value="6" data-dec="1"></div>
+    <div class="ctl"><label for="mt">Run time (s) <output for="mt"></output></label>
+      <input type="range" id="mt" min="0.1" max="10" step="0.1" value="3" data-dec="1"></div>
+    <div class="ctl"><label for="mq">Heat flux (kW/m²) <output for="mq"></output></label>
+      <input type="range" id="mq" min="0.1" max="20" step="0.1" value="1.5" data-dec="1"></div>
+    <div id="status2" class="status"></div>
+    <div id="ro2" class="readout"></div>
+  </div>
+  <div class="views">
+    <figure><div id="plot2a"></div><figcaption>Thermal penetration depth 4√(αt) against time, with the wall thickness (dashed). Beyond the crossing, the back of the wall starts to matter.</figcaption></figure>
+    <figure><div id="plot2b"></div><figcaption>Temperature profile in the wall at the end of the run, T(y) − T_i = (2q/k)[√(αt/π)e^(−y²/4αt) − (y/2)erfc(y/(2√(αt)))].</figcaption></figure>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="cf"><span class="sec">Section 18.5</span>Heat flux from temperature: Cook–Felderman</h2>
+  <p>The inverse problem, heat flux from a measured surface-temperature history, is the integral</p>
+  $$q(t) = \frac{e}{\sqrt\pi}\int_0^t \frac{dT_s/d\tau}{\sqrt{t - \tau}}\,d\tau.$$
+  <p>Cook and Felderman evaluated it by treating \(T_s\) as piecewise linear between samples, which gives an exact sum:</p>
+  $$q(t_n) = \frac{2e}{\sqrt\pi}\sum_{i=1}^{n}\frac{T_i - T_{i-1}}{\sqrt{t_n - t_i} + \sqrt{t_n - t_{i-1}}}.$$
+  <p>Because it differentiates the data, it amplifies noise, especially in the most recent samples, which carry the largest weights. Smooth the temperature in time (a few frames), or average q over a steady part of the run, and say what you did. The heating must start at t = 0 of the sum, from a uniform initial temperature: take the frame just before the flow arrives as the reference and subtract it. In a Ludwieg tube the heat flux changes in steps with the reservoir pressure, which the integral handles naturally, since it does not assume constant q.</p>
+</div>
+
+<section class="lab" id="lab3">
+  <div class="lab-head"><span class="num">Interactive 3</span><span class="title">Recovering heat flux from noisy temperatures</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="nq">True heat flux (kW/m²) <output for="nq"></output></label>
+      <input type="range" id="nq" min="0.2" max="10" step="0.1" value="1.5" data-dec="1"></div>
+    <div class="ctl"><label for="nf">Frame rate (Hz) <output for="nf"></output></label>
+      <input type="range" id="nf" min="20" max="500" step="10" value="200" data-dec="0"></div>
+    <div class="ctl"><label for="nn">Temperature noise (mK rms) <output for="nn"></output></label>
+      <input type="range" id="nn" min="0" max="200" step="5" value="30" data-dec="0"></div>
+    <div class="ctl"><label for="ns">Smoothing window (frames) <output for="ns"></output></label>
+      <input type="range" id="ns" min="1" max="31" step="2" value="5" data-dec="0"></div>
+    <div class="ctl inline"><span>Heating</span><div class="seg" id="nh" data-value="steps"><button data-value="const">constant</button><button data-value="steps">Ludwieg steps</button></div></div>
+    <div id="ro3" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot3"></div><figcaption>PEEK surface: the true heat flux (dashed) and the Cook–Felderman result from the noisy, smoothed temperature (solid), over 1.5 s.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="stanton"><span class="sec">Section 18.6</span>Stanton number</h2>
+  <p>Heat flux scales with the flow's capacity to carry energy, so it is reported as a Stanton number. Definitions vary; a common one for tunnel tests uses freestream values and the total temperature:</p>
+  $$St = \frac{q}{\rho_\infty U_\infty c_p\left(T_0 - T_w\right)}.$$
+  <p>Others use the adiabatic wall temperature \(T_{aw} = T_e\left(1 + r\frac{\gamma-1}{2}M_e^2\right)\), with recovery factor \(r \approx \sqrt{Pr} \approx 0.85\) for laminar and \(\sqrt[3]{Pr} \approx 0.89\) for turbulent flow, or the boundary-layer edge state. Always state which. Plotting St against \(Re_x\) shows laminar heating falling as \(Re_x^{-1/2}\), then a rise through transition to a turbulent level several times higher. Normalizing by the run conditions removes most of the cycle-to-cycle steps in p₀, which is a good check that the reduction is right.</p>
+</div>
+
+<section class="lab" id="lab4">
+  <div class="lab-head"><span class="num">Interactive 4</span><span class="title">Stanton number from a heat-flux measurement</span><span class="live"></span></div>
+  <div class="controls">
+    <div class="ctl"><label for="sp">Reservoir pressure p₀ (MPa) <output for="sp"></output></label>
+      <input type="range" id="sp" min="0.1" max="1.5" step="0.01" value="0.95" data-dec="2"></div>
+    <div class="ctl"><label for="sT">Reservoir temperature T₀ (K) <output for="sT"></output></label>
+      <input type="range" id="sT" min="380" max="480" step="1" value="430" data-dec="0"></div>
+    <div class="ctl"><label for="sq">Measured heat flux (kW/m²) <output for="sq"></output></label>
+      <input type="range" id="sq" min="0.1" max="10" step="0.05" value="1.5" data-dec="2"></div>
+    <div class="ctl"><label for="sw">Wall temperature (K) <output for="sw"></output></label>
+      <input type="range" id="sw" min="290" max="330" step="1" value="302" data-dec="0"></div>
+    <div class="ctl"><label for="sx">Distance from the tip x (m) <output for="sx"></output></label>
+      <input type="range" id="sx" min="0.05" max="0.5" step="0.01" value="0.3" data-dec="2"></div>
+    <div id="ro4" class="readout"></div>
+  </div>
+  <div class="views"><figure><div id="plot4"></div><figcaption>Your measurement against Re_x (freestream). Lines: incompressible Reynolds-analogy references for a laminar flat plate, St = 0.332 Pr^(−2/3) Re_x^(−1/2), and a sharp cone (Mangler factor √3), for scale only; cold-wall hypersonic heating differs.</figcaption></figure></div>
+</section>
+
+<div class="prose">
+  <h2 id="tsp"><span class="sec">Section 18.7</span>Temperature-sensitive paint</h2>
+  <p>Temperature-sensitive paint (TSP) is a thin layer of luminescent molecules (for example ruthenium complexes) in a polymer binder, painted over an insulating base coat. Lit with blue or ultraviolet LEDs, it glows at a longer wavelength, and the glow weakens as temperature rises (thermal quenching). A scientific CCD or sCMOS camera images the model through ordinary glass windows, and the intensity ratio \(I/I_\text{ref}\) against a reference image taken before the run is converted to temperature with a calibration of the paint batch, usually a low-order polynomial. Heat flux then follows from a conduction model of the insulating layer, as for IR. TSP has been used extensively for transition measurements on cones in the BAM6QT. It is cheaper than an IR system and gives high spatial resolution, but the paint degrades under the excitation light, each batch must be calibrated, the paint layer must be smooth enough not to trip the boundary layer, and its finite thickness complicates the heat-flux model. Pressure-sensitive paint (PSP), which is quenched by oxygen, works the same way for pressure maps.</p>
+
+  <h2 id="matlab"><span class="sec">Section 18.8</span>The reduction in MATLAB</h2>
+  <p><code>ir_heat_flux.m</code> runs the full chain on a synthetic PEEK cone run, or on your data: counts to temperature, a semi-infinite check, heat flux for every pixel at once with <code>cook_felderman.m</code>, and the Stanton number from the run conditions of Lesson 16. Download: <a href="../assets/matlab/ir_heat_flux.m" download>ir_heat_flux.m</a> · <a href="../assets/matlab/cook_felderman.m" download>cook_felderman.m</a> · <a href="../assets/matlab/reduce_run_conditions.m" download>reduce_run_conditions.m</a> (<a href="../assets/matlab/README.md">all scripts</a>).</p>
+<pre class="code">Sbb = (S - (1-tau_w)*Samb - tau_w*(1-eps_s)*Samb) / (tau_w*eps_s);  % remove window and reflection
+T   = B ./ log(R ./ (Sbb - O) + F);                 % invert the camera calibration
+Tsm = movmean(T, 5, 1);                             % smooth in time (frames down the columns)
+q   = cook_felderman(t, Tsm - Tsm(1,:), e);         % every pixel at once
+c   = reduce_run_conditions(p0, p_i, T_i, 6.0);
+St  = qbar ./ (c.rho*c.U*1004.5*(c.T0 - Tw));       % state the definition you use</pre>
+  <p>The core of <code>cook_felderman.m</code> is one weighted sum per time step, vectorized over pixels:</p>
+<pre class="code">dT = diff(T, 1, 1);                                 % (n-1) x pixels
+for k = 2:n
+    w = 1 ./ (sqrt(t(k) - t(2:k)) + sqrt(t(k) - t(1:k-1)));
+    q(k,:) = w.' * dT(1:k-1,:);
+end
+q = 2*e/sqrt(pi) * q;</pre>
+  <p>For a 512 × 640 image and a few hundred frames, run it on the frames of one cycle, or on a region of interest, to keep memory reasonable; the cost grows as the square of the number of frames. To map pixels onto the model, mark at least four fiducials, then:</p>
+<pre class="code">tform = fitgeotform2d(pix_xy, model_xy, 'projective');  % fitgeotrans in releases before R2022b
+Tmap  = imwarp(Tframe, tform, 'OutputView', imref2d([ny nx], xlim, ylim));</pre>
+  <div class="note"><b>Checked</b>On the synthetic run, <code>ir_heat_flux.m</code> recovers the input heat flux to a median error of about 4% (from the camera noise and the smoothing) and places transition at the input location, 0.28 m. It was run end to end in GNU Octave 8.4. The radiometric constants in the script are placeholders; use your own camera's calibration.</div>
+  <details class="listing"><summary>ir_heat_flux.m (full listing)</summary><pre class="code" data-src="../assets/matlab/ir_heat_flux.m">Loading…</pre></details>
+  <details class="listing"><summary>cook_felderman.m</summary><pre class="code" data-src="../assets/matlab/cook_felderman.m">Loading…</pre></details>
+</div>
+
+<div class="prose"><h2 id="examples"><span class="sec">Section 18.9</span>Worked examples</h2></div>
+<div class="tabs">
+  <div class="tablist"><span class="tab-title">Worked examples</span>
+    <button>Ex 18.1 · Surface rise</button><button>Ex 18.2 · Penetration</button><button>Ex 18.3 · Stanton number</button><button>Ex 18.4 · Peak wavelength</button></div>
+  <div class="panel" id="ex1">
+    <p>A constant heat flux q heats a semi-infinite substrate (ρ, c, k) for time t. Find the effusivity and the surface temperature rise.</p>
+    <div class="given"><label>q (kW/m²)<input type="number" id="e1q" value="2" step="any"></label><label>t (s)<input type="number" id="e1t" value="1" step="any"></label><label>ρ (kg/m³)<input type="number" id="e1r" value="1320" step="any"></label><label>c (J/kg K)<input type="number" id="e1c" value="1340" step="any"></label><label>k (W/m K)<input type="number" id="e1k" value="0.25" step="any"></label></div>
+    <div id="e1out"></div>
+  </div>
+  <div class="panel" id="ex2">
+    <p>How long can a wall of thickness d be treated as semi-infinite, using δ = 4√(αt)?</p>
+    <div class="given"><label>d (mm)<input type="number" id="e2d" value="6" step="any"></label><label>ρ (kg/m³)<input type="number" id="e2r" value="1320" step="any"></label><label>c (J/kg K)<input type="number" id="e2c" value="1340" step="any"></label><label>k (W/m K)<input type="number" id="e2k" value="0.25" step="any"></label></div>
+    <div id="e2out"></div>
+  </div>
+  <div class="panel" id="ex3">
+    <p>A Mach-6 Ludwieg tube runs at p₀ and T₀. A gauge reads q with the wall at T<sub>w</sub>, at x from the tip. Find the Stanton number (freestream and T₀ definition) and Re<sub>x</sub>.</p>
+    <div class="given"><label>p₀ (MPa)<input type="number" id="e3p" value="0.95" step="any"></label><label>T₀ (K)<input type="number" id="e3T" value="430" step="any"></label><label>q (kW/m²)<input type="number" id="e3q" value="1.5" step="any"></label><label>T<sub>w</sub> (K)<input type="number" id="e3w" value="302" step="any"></label><label>x (m)<input type="number" id="e3x" value="0.3" step="any"></label></div>
+    <div id="e3out"></div>
+  </div>
+  <div class="panel" id="ex4">
+    <p>At what wavelength does a blackbody at T radiate most, and what fraction of its blackbody radiance falls in the MWIR and LWIR bands?</p>
+    <div class="given"><label>T (K)<input type="number" id="e4T" value="300" step="any"></label></div>
+    <div id="e4out"></div>
+  </div>
+</div>
+
+<div class="prose"><h2 id="check"><span class="sec">Section 18.10</span>Self-check</h2></div>
+<div id="quiz"></div>
+
+<div class="prose"><h2 id="summary"><span class="sec">Summary</span>Key equations</h2></div>
+<div class="keyeq">
+  <div><h4>Radiation</h4>
+    $$L_\lambda = \varepsilon\frac{2hc^2}{\lambda^5}\frac{1}{e^{hc/\lambda kT}-1},\quad \lambda_\text{peak}T = 2898\ \mu\text{m K}$$</div>
+  <div><h4>Semi-infinite wall</h4>
+    $$\Delta T_s = \frac{2q\sqrt t}{\sqrt\pi e},\quad e = \sqrt{\rho ck},\quad \delta \approx 4\sqrt{\alpha t}$$</div>
+  <div><h4>Cook–Felderman</h4>
+    $$q_n = \frac{2e}{\sqrt\pi}\sum_{i=1}^n\frac{T_i - T_{i-1}}{\sqrt{t_n - t_i} + \sqrt{t_n - t_{i-1}}}$$</div>
+  <div><h4>Stanton number</h4>
+    $$St = \frac{q}{\rho_\infty U_\infty c_p(T_0 - T_w)}$$</div>
+</div>
+</main>
+<script src="../assets/js/gasdyn.js"></script>
+<script src="../assets/js/hyper.js"></script>
+<script src="../assets/js/signal.js"></script>
+<script src="../assets/js/ui.js"></script>
+<script>
+(function () {
+  const MAT = { peek: ["PEEK", 1320, 1340, 0.25], macor: ["Macor", 2520, 790, 1.46], quartz: ["Fused quartz", 2200, 740, 1.38], steel: ["Stainless steel", 8000, 500, 16.2] };
+  const R = 287.05, g = 1.4, cp = 1004.5, Pr = 0.71;
+  const erfc = x => { // Abramowitz–Stegun 7.1.26
+    const t = 1 / (1 + 0.3275911 * x), y = t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429))));
+    return y * Math.exp(-x * x);
+  };
+  const freestream = (p0, T0, M = 6) => { const T = T0 / (1 + 0.2 * M * M), p = p0 / Math.pow(1 + 0.2 * M * M, 3.5), rho = p / (R * T), U = M * Math.sqrt(g * R * T); return { T, p, rho, U, mu: GD.sutherland(T) }; };
+  // temperature that a band-integrated radiance corresponds to (inverse of SIG.band)
+  const invBand = (Lb, l1, l2) => GD.bisect(T => SIG.band(T, l1, l2) - Lb, 50, 3000);
+
+  // ---------- 1: Planck ----------
+  UI.wire("#lab1", () => {
+    const T = UI.val("pT"), eps = UI.val("pe"), de = UI.val("pd"), Ta = UI.val("pa");
+    const lam = UI.linspace(1, 20, 300);
+    UI.plot("#plot1", { xlabel: "Wavelength (μm)", ylabel: "Spectral radiance (W m⁻² sr⁻¹ μm⁻¹)", xlim: [1, 20], h: 320, legend: "tr", legendWidth: 170,
+      bands: [{ x0: 3, x1: 5, label: "MWIR" }, { x0: 8, x1: 12, label: "LWIR" }],
+      series: [{ x: lam, y: lam.map(l => SIG.planck(l * 1e-6, T) * 1e-6), c: 3, label: `blackbody ${T} K` }, { x: lam, y: lam.map(l => eps * SIG.planck(l * 1e-6, T) * 1e-6), c: 1, dash: true, label: `ε = ${eps}` }, { x: lam, y: lam.map(l => SIG.planck(l * 1e-6, Ta) * 1e-6), c: 6, label: `surroundings ${Ta} K` }] });
+    const err = (l1, l2) => {
+      const Lm = eps * SIG.band(T, l1, l2) + (1 - eps) * SIG.band(Ta, l1, l2), e2 = Math.min(1, Math.max(0.05, eps + de));
+      return invBand((Lm - (1 - e2) * SIG.band(Ta, l1, l2)) / e2, l1, l2) - T;
+    };
+    const rel = (l1, l2) => 100 * (SIG.band(T + 0.5, l1, l2) - SIG.band(T - 0.5, l1, l2)) / SIG.band(T, l1, l2);
+    UI.readout("#ro1", [["Peak wavelength (μm)", 2897.77 / T], ["MWIR band radiance (W/m² sr)", SIG.band(T, 3, 5)], ["LWIR band radiance (W/m² sr)", SIG.band(T, 8, 12)],
+      ["MWIR sensitivity (%/K)", rel(3, 5)], ["LWIR sensitivity (%/K)", rel(8, 12)], ["T error from ε error, MWIR (K)", err(3, 5)], ["T error from ε error, LWIR (K)", err(8, 12)]]);
+    UI.live("#lab1", `ε off by ${de >= 0 ? "+" : ""}${de.toFixed(2)} → ${err(3, 5).toFixed(2)} K (MWIR)`);
+  });
+
+  // ---------- 2: penetration ----------
+  UI.wire("#lab2", () => {
+    const [name, rho, c, k] = MAT[UI.seg("mm")], d = UI.val("md") / 1000, tE = UI.val("mt"), q = UI.val("mq") * 1000;
+    const a = k / (rho * c), e = Math.sqrt(rho * c * k), tmax = d * d / (16 * a), ts = UI.linspace(0, Math.max(tE, 0.1) * 1.2, 200);
+    UI.plot("#plot2a", { xlabel: "Time (s)", ylabel: "Depth (mm)", xlim: [0, ts[ts.length - 1]], ylim: [0, Math.max(d * 1000 * 1.3, 4 * Math.sqrt(a * tE) * 1000 * 1.1)], h: 250,
+      series: [{ x: ts, y: ts.map(t => 4 * Math.sqrt(a * t) * 1000), c: 1 }], hlines: [{ y: d * 1000, label: "wall thickness", c: 3 }], vlines: [{ x: tE, label: "run", c: 6 }] });
+    const ys = UI.linspace(0, d, 200), s = Math.sqrt(a * tE);
+    UI.plot("#plot2b", { xlabel: "Depth below surface (mm)", ylabel: "T − T_initial (K)", xlim: [0, d * 1000], h: 250,
+      series: [{ x: ys.map(y => y * 1000), y: ys.map(y => (2 * q / k) * (s / Math.sqrt(Math.PI) * Math.exp(-y * y / (4 * a * tE)) - (y / 2) * erfc(y / (2 * s)))), c: 3 }] });
+    const ok = 4 * Math.sqrt(a * tE) < d, st = document.getElementById("status2");
+    st.className = "status " + (ok ? "good" : "bad");
+    st.textContent = ok ? `Semi-infinite model OK for this run (valid to ${tmax.toFixed(2)} s).` : `Too thin: the heat reaches the back of the wall after ${tmax.toFixed(2)} s. Use a finite-slab model or a thicker wall.`;
+    UI.readout("#ro2", [["Diffusivity α (m²/s)", a], ["Effusivity e (SI)", e], ["Penetration at end (mm)", 4 * Math.sqrt(a * tE) * 1000], ["Valid up to t (s)", tmax], ["Surface rise at end (K)", SIG.stepRise(q, tE, e)]]);
+    UI.live("#lab2", `${name}: ${ok ? "semi-infinite" : "too thin"}`);
+  });
+
+  // ---------- 3: Cook–Felderman with noise ----------
+  UI.wire("#lab3", () => {
+    const q0 = UI.val("nq") * 1000, fr = UI.val("nf"), sig = UI.val("nn") / 1000, nw = UI.val("ns"), mode = UI.seg("nh");
+    const e = Math.sqrt(1320 * 1340 * 0.25), tE = 1.5, n = Math.round(tE * fr) + 1, t = Array.from({ length: n }, (_, i) => i / fr);
+    // true q(t): constant, or steps down 4% every 0.2 s (Ludwieg cycles); T from superposition of step responses
+    const steps = mode === "const" ? [[0, q0]] : Array.from({ length: 8 }, (_, k) => [0.2 * k, k ? q0 * Math.pow(0.96, k) - q0 * Math.pow(0.96, k - 1) : q0]);
+    const qTrue = t.map(tt => steps.filter(s => s[0] <= tt).reduce((a, s) => a + s[1], 0));
+    const r = SIG.rng(5), Tn = t.map(tt => steps.reduce((a, [t0, dq]) => a + SIG.stepRise(dq, tt - t0, e), 0) + sig * r.n());
+    const h = (nw - 1) / 2, Ts = Tn.map((_, i) => { let s = 0, c = 0; for (let j = Math.max(0, i - h); j <= Math.min(n - 1, i + h); j++) { s += Tn[j]; c++; } return s / c; });
+    const T0 = Ts[0], q = SIG.cookFelderman(t, Ts.map(v => v - T0), e);
+    const sel = t.map((tt, i) => (tt > 0.5 && tt < 1.4 ? i : -1)).filter(i => i >= 0);
+    const meanErr = sel.reduce((a, i) => a + (q[i] - qTrue[i]), 0) / sel.length, rms = Math.sqrt(sel.reduce((a, i) => a + (q[i] - qTrue[i]) ** 2, 0) / sel.length);
+    UI.plot("#plot3", { xlabel: "Time (s)", ylabel: "Heat flux (kW/m²)", xlim: [0, tE], ylim: [-0.5 * q0 / 1000, 2 * q0 / 1000], h: 320, legend: "tr", legendWidth: 160,
+      series: [{ x: t, y: q.map(v => v / 1000), c: 1, label: "Cook–Felderman" }, { x: t, y: qTrue.map(v => v / 1000), c: 3, dash: true, label: "true" }] });
+    UI.readout("#ro3", [["Surface rise at 1.5 s (K)", Tn[n - 1]], ["Mean error, 0.5–1.4 s (%)", 100 * meanErr / q0], ["rms scatter, 0.5–1.4 s (%)", 100 * rms / q0], ["Frames used", n]]);
+    UI.live("#lab3", `scatter ${(100 * rms / q0).toFixed(0)}% of q`);
+  });
+
+  // ---------- 4: Stanton ----------
+  UI.wire("#lab4", () => {
+    const p0 = UI.val("sp") * 1e6, T0 = UI.val("sT"), q = UI.val("sq") * 1000, Tw = UI.val("sw"), x = UI.val("sx"), f = freestream(p0, T0);
+    const St = q / (f.rho * f.U * cp * (T0 - Tw)), Rex = f.rho * f.U * x / f.mu, Re = UI.logspace(1e5, 1e8, 100), lam = Re.map(r => 0.332 * Math.pow(Pr, -2 / 3) / Math.sqrt(r));
+    UI.plot("#plot4", { xlabel: "Re_x", ylabel: "St", logx: true, logy: true, xlim: [1e5, 1e8], ylim: [1e-5, 1e-2], h: 320, legend: "tr", legendWidth: 170,
+      series: [{ x: Re, y: lam, c: 6, label: "laminar plate (ref.)" }, { x: Re, y: lam.map(v => v * Math.sqrt(3)), c: 2, dash: true, label: "laminar cone (ref.)" }], points: [{ x: Rex, y: St, c: 3, label: "measured" }] });
+    UI.readout("#ro4", [["ρ∞ (kg/m³)", f.rho], ["U∞ (m/s)", f.U], ["Re/m (10⁶)", f.rho * f.U / f.mu / 1e6], ["Re_x", Rex], ["St", St], ["St √Re_x", St * Math.sqrt(Rex)], ["Ratio to laminar-cone ref.", St / (0.332 * Math.sqrt(3) * Math.pow(Pr, -2 / 3) / Math.sqrt(Rex))]]);
+    UI.live("#lab4", `St = ${St.toExponential(2)}`);
+  });
+
+  // ---------- examples ----------
+  UI.wire("#ex1", () => {
+    const q = UI.val("e1q") * 1000, t = UI.val("e1t"), e = Math.sqrt(UI.val("e1r") * UI.val("e1c") * UI.val("e1k"));
+    UI.table("#e1out", ["Quantity", "Relation used", "Result"], [["e (J m⁻² K⁻¹ s⁻½)", "√(ρck)", e], ["ΔT_s (K)", "2q√t/(√π e)", SIG.stepRise(q, t, e)]], "ex");
+  });
+  UI.wire("#ex2", () => {
+    const d = UI.val("e2d") / 1000, a = UI.val("e2k") / (UI.val("e2r") * UI.val("e2c"));
+    UI.table("#e2out", ["Quantity", "Relation used", "Result"], [["α (m²/s)", "k/(ρc)", a], ["t_max (s)", "d²/(16α)", d * d / (16 * a)]], "ex");
+  });
+  UI.wire("#ex3", () => {
+    const p0 = UI.val("e3p") * 1e6, T0 = UI.val("e3T"), q = UI.val("e3q") * 1000, Tw = UI.val("e3w"), x = UI.val("e3x"), f = freestream(p0, T0);
+    UI.table("#e3out", ["Quantity", "Relation used", "Result"], [["T∞ (K)", "T₀/(1 + 0.2M²)", f.T], ["p∞ (Pa)", "p₀/(1 + 0.2M²)^3.5", f.p], ["ρ∞ (kg/m³)", "p/(RT)", f.rho], ["U∞ (m/s)", "M√(γRT)", f.U],
+      ["St", "q/(ρUc_p(T₀ − T_w))", q / (f.rho * f.U * cp * (T0 - Tw))], ["Re_x", "ρUx/μ", f.rho * f.U * x / f.mu]], "ex");
+  });
+  UI.wire("#ex4", () => {
+    const T = UI.val("e4T"), tot = SIG.SIGMA * T ** 4 / Math.PI;
+    UI.table("#e4out", ["Quantity", "Relation used", "Result"], [["λ_peak (μm)", "2898/T", 2897.77 / T], ["Total radiance (W/m² sr)", "σT⁴/π", tot], ["Fraction in 3–5 μm", "∫L_λ dλ / total", SIG.band(T, 3, 5) / tot], ["Fraction in 8–12 μm", "∫L_λ dλ / total", SIG.band(T, 8, 12) / tot]], "ex");
+  });
+
+  UI.quiz("#quiz", [
+    { q: "Why are IR models in Ludwieg tubes often made of PEEK rather than steel?", opts: ["PEEK is stronger", "Its low effusivity gives a large, measurable temperature rise, and its low diffusivity keeps the 1-D semi-infinite model valid", "Steel is opaque in the infrared", "PEEK has zero emissivity"], a: 1, why: "ΔT = 2q√t/(√π e): low e means a big signal; low α keeps the heated layer thin." },
+    { q: "Ordinary fused-silica windows are a problem for an MWIR camera because…", opts: ["they are too thick", "they are opaque beyond about 3–4 μm", "they emit visible light", "they polarize the beam"], a: 1, why: "IR access needs germanium, ZnSe, sapphire or CaF₂, chosen for the camera's band." },
+    { q: "Near room temperature, MWIR cameras collect less radiation than LWIR but…", opts: ["cannot see heat", "their signal changes faster (in relative terms) with temperature", "need no calibration", "only work above 1000 K"], a: 1, why: "The relative sensitivity ~hc/(λkT²) is larger at shorter wavelengths." },
+    { q: "If you assume an emissivity higher than the true value, the computed temperature is…", opts: ["too high", "too low (for a surface warmer than its surroundings)", "unaffected", "always zero"], a: 1, why: "Dividing the measured radiance by a too-large ε underestimates the blackbody radiance, so T reads low." },
+    { q: "The semi-infinite model fails when…", opts: ["the run is too short", "the heat penetration depth (~4√(αt)) reaches the back of the wall", "the heat flux is constant", "the emissivity is high"], a: 1, why: "Then the back face affects the surface temperature; use a finite-slab or multi-dimensional model." },
+    { q: "Why does Cook–Felderman heat flux look noisy?", opts: ["It integrates the data", "It effectively differentiates the temperature, and the latest samples carry the largest weights", "Because of emissivity", "It is only valid for constant q"], a: 1, why: "Smooth in time, average over steady windows, and report what you did." },
+    { q: "Which reference temperature belongs in the Cook–Felderman sum?", opts: ["The adiabatic wall temperature", "The uniform surface temperature just before the flow starts", "T₀", "The camera temperature"], a: 1, why: "The integral assumes heating from a uniform initial state at t = 0; subtract the pre-run frame." },
+    { q: "Normalizing heat flux into a Stanton number in a Ludwieg tube…", opts: ["has no effect", "removes most of the steps caused by the falling reservoir pressure", "doubles the noise", "is only for turbulent flow"], a: 1, why: "q scales with ρU, which follows p₀ cycle by cycle; St divides that out." },
+    { q: "TSP measures temperature through…", opts: ["thermal emission", "the drop in luminescence of a paint as temperature rises (thermal quenching)", "color change of a liquid crystal", "pressure"], a: 1, why: "Intensity ratio to a reference image, through a batch calibration, gives T. Heat flux then comes from a conduction model." },
+    { q: "Why use fiducial marks on an IR model?", opts: ["To calibrate emissivity", "To map pixels to model coordinates and to correct for model motion", "To trip the boundary layer", "To measure the window transmission"], a: 1, why: "A projective fit from known marks puts every pixel at its location on the model, frame by frame." },
+  ]);
+})();
+</script>
+</body>
+</html>
