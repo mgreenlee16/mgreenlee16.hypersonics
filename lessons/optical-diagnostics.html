@@ -134,7 +134,7 @@ imagesc(squeeze(Pm(k,:,:))); axis xy image          % where the k-th frequency l
   <h2 id="fldiresp"><span class="sec">Section 17.7</span>What an FLDI can and cannot see</h2>
   <p>Two effects make the FLDI a <b>local</b> and <b>band-limited</b> sensor. First, it is a differential measurement: a sinusoidal disturbance of wavenumber k along the beam separation gives a phase proportional to \(2\sin(k\Delta x/2)\), which vanishes when the wavelength equals Δx (the first null) and for very long wavelengths. Second, each beam has a finite width w, and it averages the disturbance across its Gaussian profile, multiplying the response by \(e^{-k^2w^2/8}\). Together, for a disturbance convecting at U (so \(k = 2\pi f/U\)):</p>
   $$|H(k, z)| = \left|2\sin\frac{k\Delta x}{2}\right|\,\exp\left(-\frac{k^2 w(z)^2}{8}\right),\qquad w(z) = w_0\sqrt{1 + (z/z_R)^2},\quad z_R = \frac{\pi w_0^2}{\lambda}.$$
-  <p>At the focus the beams are narrow (w₀ of tens of microns) and the response is large. Away from the focus, along the beam, each beam is much wider than the disturbance wavelength, the Gaussian factor kills the response, and the two beams also overlap, so they see the same disturbance and it cancels. That is the <b>spatial filtering</b> that lets an FLDI look at the boundary layer on one side of a model while ignoring the tunnel-wall boundary layers the beams also cross. It works best for short wavelengths: long-wavelength disturbances are rejected less well away from the focus. This simple model (after Fulghum, and Schmidt and Shepherd, who give the full treatment) is enough to choose Δx and w₀ and to correct a spectrum; the exact response depends on the beam profiles and the three-dimensional shape of the disturbance.</p>
+  <p>The waist is set by the focusing: \(w_0 \approx \lambda f/(\pi W)\) for a lens of focal length f and a beam of radius W at the lens, typically 5–20 μm, so the Rayleigh range \(z_R\) is only a millimeter or so. At the focus the beams are narrow and the response is large. Away from the focus, along the beam, each beam is much wider than the disturbance wavelength, the Gaussian factor kills the response, and the two beams also overlap, so they see the same disturbance and it cancels. That is the <b>spatial filtering</b> that lets an FLDI look at the boundary layer on one side of a model while ignoring the tunnel-wall boundary layers the beams also cross. How well it works depends strongly on the wavelength. The response falls to half where \(w(z)^2 = w_0^2 + 8\ln 2/k^2\): small structures are rejected within a few millimeters of the focus, but a 3 mm second-mode wave is rejected only some 70 mm away (Interactive 4). For such waves the FLDI is local mainly because the waves themselves exist only in the thin boundary layer near the focus; disturbances of similar size in the tunnel-wall boundary layers are attenuated, not removed. Check the sensitive length for your own Δx, w₀ and wavelengths. This simple model (after Fulghum, and Schmidt and Shepherd, who give the full treatment) is enough to choose Δx and w₀ and to correct a spectrum; the exact response depends on the beam profiles and the three-dimensional shape of the disturbance.</p>
 </div>
 
 <section class="lab" id="lab3">
@@ -143,16 +143,16 @@ imagesc(squeeze(Pm(k,:,:))); axis xy image          % where the k-th frequency l
     <div class="ctl"><label for="fx">Beam separation Δx (μm) <output for="fx"></output></label>
       <input type="range" id="fx" min="20" max="1000" step="5" value="150" data-dec="0"></div>
     <div class="ctl"><label for="fw">Waist radius w₀ (μm) <output for="fw"></output></label>
-      <input type="range" id="fw" min="5" max="200" step="1" value="40" data-dec="0"></div>
+      <input type="range" id="fw" min="2" max="100" step="1" value="10" data-dec="0"></div>
     <div class="ctl"><label for="fU">Convection speed U (m/s) <output for="fU"></output></label>
       <input type="range" id="fU" min="100" max="2000" step="10" value="780" data-dec="0"></div>
     <div class="ctl"><label for="fz">Distance from focus z (mm) <output for="fz"></output></label>
       <input type="range" id="fz" min="0" max="100" step="1" value="30" data-dec="0"></div>
     <div class="ctl inline"><span>Laser λ</span><div class="seg" id="fl" data-value="532"><button data-value="532">532 nm</button><button data-value="633">633 nm</button></div></div>
     <div class="presets"><span>Try</span>
-      <button data-preset='{"fx":150,"fw":40,"fU":780,"fz":30}'>Second mode, Mach 6</button>
-      <button data-preset='{"fx":500,"fw":60,"fU":780,"fz":30}'>Wide separation</button>
-      <button data-preset='{"fx":100,"fw":15,"fU":3000,"fz":20}'>Shock-tunnel freestream</button>
+      <button data-preset='{"fx":150,"fw":10,"fU":780,"fz":30}'>Second mode, Mach 6</button>
+      <button data-preset='{"fx":500,"fw":20,"fU":780,"fz":30}'>Wide separation</button>
+      <button data-preset='{"fx":100,"fw":5,"fU":3000,"fz":20}'>Shock-tunnel freestream</button>
     </div>
     <div id="ro3" class="readout"></div>
   </div>
@@ -165,7 +165,7 @@ imagesc(squeeze(Pm(k,:,:))); axis xy image          % where the k-th frequency l
     <div class="ctl"><label for="gx">Beam separation Δx (μm) <output for="gx"></output></label>
       <input type="range" id="gx" min="20" max="1000" step="5" value="150" data-dec="0"></div>
     <div class="ctl"><label for="gw">Waist radius w₀ (μm) <output for="gw"></output></label>
-      <input type="range" id="gw" min="5" max="200" step="1" value="40" data-dec="0"></div>
+      <input type="range" id="gw" min="2" max="100" step="1" value="10" data-dec="0"></div>
     <div class="ctl"><label for="gL">Disturbance wavelength (mm) <output for="gL"></output></label>
       <input type="range" id="gL" min="0.3" max="30" step="0.1" value="3.1" data-dec="1"></div>
     <div id="ro4" class="readout"></div>
@@ -205,7 +205,7 @@ Prho = P ./ max(H2, 1e-3);                          % corrected; trust only belo
   </div>
   <div class="panel" id="ex3">
     <p>An FLDI with beam separation Δx and waist w₀ (λ = 532 nm) looks at waves of frequency f convecting at U. Find its response, the first null and the Rayleigh range.</p>
-    <div class="given"><label>Δx (μm)<input type="number" id="e3x" value="150" step="any"></label><label>w₀ (μm)<input type="number" id="e3w" value="40" step="any"></label><label>f (kHz)<input type="number" id="e3f" value="250" step="any"></label><label>U (m/s)<input type="number" id="e3U" value="780" step="any"></label></div>
+    <div class="given"><label>Δx (μm)<input type="number" id="e3x" value="150" step="any"></label><label>w₀ (μm)<input type="number" id="e3w" value="10" step="any"></label><label>f (kHz)<input type="number" id="e3f" value="250" step="any"></label><label>U (m/s)<input type="number" id="e3U" value="780" step="any"></label></div>
     <div id="e3out"></div>
   </div>
   <div class="panel" id="ex4">
@@ -284,10 +284,10 @@ Prho = P ./ max(H2, 1e-3);                          % corrected; trust only belo
   // ---------- 4: sensitive region ----------
   UI.wire("#lab4", () => {
     const dx = UI.val("gx") * 1e-6, w0 = UI.val("gw") * 1e-6, Lw = UI.val("gL") / 1000, lam = 532e-9, k = 2 * Math.PI / Lw, zR = SIG.rayleigh(w0, lam);
-    const zz = UI.linspace(-100e-3, 100e-3, 801), H0 = SIG.fldiH(k, dx, w0), r = zz.map(z => SIG.fldiH(k, dx, SIG.beamW(w0, z, zR)) / H0);
+    const zz = UI.linspace(-150e-3, 150e-3, 801), H0 = SIG.fldiH(k, dx, w0), r = zz.map(z => SIG.fldiH(k, dx, SIG.beamW(w0, z, zR)) / H0);
     // half-width where the relative response drops to 0.5: k² w² / 8 = ln 2 + k² w0²/8
     const w50 = Math.sqrt(8 * Math.LN2 / (k * k) + w0 * w0), z50 = zR * Math.sqrt(Math.max(0, (w50 / w0) ** 2 - 1));
-    UI.plot("#plot4", { xlabel: "Distance from focus along the beam z (mm)", ylabel: "Relative response", xlim: [-100, 100], ylim: [0, 1.05], h: 300,
+    UI.plot("#plot4", { xlabel: "Distance from focus along the beam z (mm)", ylabel: "Relative response", xlim: [-150, 150], ylim: [0, 1.05], h: 300,
       series: [{ x: zz.map(z => z * 1000), y: r, c: 2 }], hlines: [{ y: 0.5, label: "50%", c: 6 }] });
     UI.readout("#ro4", [["Rayleigh range z_R (mm)", zR * 1000], ["Half-response distance (mm)", z50 * 1000], ["Sensitive length, 50% (mm)", 2 * z50 * 1000], ["|H| at the focus", H0]]);
     UI.live("#lab4", `sensitive length ≈ ${(2 * z50 * 1000).toFixed(1)} mm`);

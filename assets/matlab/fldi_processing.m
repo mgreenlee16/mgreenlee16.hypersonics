@@ -10,7 +10,7 @@
 lam = 532e-9;      % laser wavelength (m)
 K   = 2.26e-4;     % Gladstone-Dale constant of air (m^3/kg)
 dx  = 150e-6;      % beam separation at the focus (m), set by the Wollaston prism and lens
-w0  = 40e-6;       % 1/e^2 beam radius at the focus (m)
+w0  = 10e-6;       % 1/e^2 beam radius at the focus (m), ~ lambda*f_lens/(pi*W_beam)
 L   = 0.02;        % length of the disturbed region along the beams (m); an estimate!
 U   = 783;         % convection speed of the disturbances (m/s)
 fs  = 10e6;        % digitizer rate
