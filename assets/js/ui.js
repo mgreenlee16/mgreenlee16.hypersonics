@@ -113,6 +113,17 @@
   let gamma = parseFloat(store.get("gamma", "1.4"));
   if (!(gamma > 1 && gamma < 1.7)) gamma = 1.4;
 
+  // The AAE 334 review is a separate site that shares this code: its own brand, nav and footer.
+  const AAE = document.body.dataset.section === "aae334";
+  function aaeNav() {
+    const page = location.pathname.split("/").pop() || "index.html";
+    const cur = c => (c ? 'aria-current="page"' : "");
+    const A = ROOT + "aae334/";
+    return `<a href="${A}index.html#lessons" ${cur(!!document.body.dataset.l334)}>Lessons</a>
+          <a href="${A}exam2.html" ${cur(page === "exam2.html")}>Exam 2</a>
+          <a href="${A}final.html" ${cur(page === "final.html")}>Final</a>
+          <a href="${A}tables.html" ${cur(page === "tables.html")}>Tables</a>`;
+  }
   function buildTopbar() {
     const here = document.body.dataset.section || "";
     const header = document.createElement("header");
@@ -120,15 +131,17 @@
     const themeIcon = { auto: "◐", light: "☀", dark: "☾" };
     header.innerHTML = `
       <div class="topbar-inner">
-        <a class="brand" href="${ROOT}index.html">
+        ${AAE ? `<a class="brand" href="${ROOT}aae334/index.html">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 13 Q9 6.5 22 11.5 Q11 13.5 2 13 Z" fill="var(--accent)"/><path d="M3 18 L21 18" stroke="var(--hot)" stroke-width="1.7"/></svg>
+          AAE 334 Review
+        </a>` : `<a class="brand" href="${ROOT}index.html">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12 L15 9.2 L22.5 12 L15 14.8 Z" fill="var(--accent)"/><path d="M1 3.5 Q9 6 13.5 9.4 M1 20.5 Q9 18 13.5 14.6" stroke="var(--hot)" fill="none" stroke-width="1.7"/></svg>
           Learn Hypersonics
-        </a>
-        <nav>
+        </a>`}
+        <nav>${AAE ? aaeNav() : `
           <a href="${ROOT}index.html#lessons" ${here === "lessons" ? 'aria-current="page"' : ""}>Lessons</a>
           <a href="${ROOT}index.html#calculators" ${here === "calculators" ? 'aria-current="page"' : ""}>Calculators</a>
-          <a href="${ROOT}aae334/index.html" ${here === "aae334" ? 'aria-current="page"' : ""}>AAE 334</a>
-          <a href="${ROOT}about.html" ${here === "about" ? 'aria-current="page"' : ""}>About</a>
+          <a href="${ROOT}about.html" ${here === "about" ? 'aria-current="page"' : ""}>About</a>`}
         </nav>
         <div class="tools">
           ${document.body.dataset.gamma === "off" ? "" : `<label for="gammaInput" title="Ratio of specific heats used on this page">γ</label>
@@ -171,8 +184,11 @@
 
   function buildFooter() {
     const f = document.createElement("footer");
-    const course = document.body.dataset.section === "aae334" ? `<p style="margin:0 0 .6rem"><b style="color:var(--chrome-text)">AAE 334 review</b> is a personal study aid by Michael Greenlee. Its questions are original practice problems written in the style of the course; they are not official course materials, and the official scope, equation sheet and tables are those given by the instructors.</p>` : "";
-    f.innerHTML = `<div class="inner">${course}
+    f.innerHTML = AAE ? `<div class="inner"><b style="color:var(--chrome-text)">AAE 334 Review</b> is a personal study aid by Michael Greenlee for an undergraduate aerodynamics course.
+      Its questions are original practice problems written in the style of the course's homework and exams; it is not official course material, and nothing here replaces the lectures, the equation sheet or the instructor's keys.
+      Gas-dynamics values are for a calorically perfect gas with γ = 1.4. Main reference: J. D. Anderson, <i>Fundamentals of Aerodynamics</i>.
+      Code under the MIT License; text and figures under CC BY 4.0.</div>`
+      : `<div class="inner">
       <b style="color:var(--chrome-text)">Learn Hypersonics</b> by Michael Greenlee — interactive notes on compressible aerodynamics, hypersonic flight and high-speed testing.
       Values come from closed-form relations for a calorically perfect gas unless a page says otherwise; they are for learning, not design.
       Main references: J. D. Anderson, <i>Fundamentals of Aerodynamics</i> and <i>Modern Compressible Flow</i>; Liepmann &amp; Roshko, <i>Elements of Gasdynamics</i>;
